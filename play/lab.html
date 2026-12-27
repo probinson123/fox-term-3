@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Materials lab</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fde2da,#18203a);--card:light-dark(#fffaf0,#25305a);--ink:light-dark(#1c2748,#fbeecb);--honey:light-dark(#f79a86,#3a4677);--red:#c22f23;--line:light-dark(#1c2748,#c9b98a);--soft:light-dark(#4a5270,#d5cba9);--ppl:light-dark(#c22f23,#ff9a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-tint]{color-scheme:light;--card:#fffdf8}
+:root[data-tint=blue]{--bg:#d3e8f8}:root[data-tint=pink]{--bg:#fbdcd8}:root[data-tint=straw]{--bg:#fdeebf}
+:root[data-tint=night]{color-scheme:dark;--card:#25305a}
+*{box-sizing:border-box;min-width:0}
+html{font-size:18px;overflow-x:clip}html[data-big]{font-size:22px}html[data-big] nav button{font-size:min(3.6vw,1rem)}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 Lexend,Verdana,Arial,sans-serif;letter-spacing:.02em;word-spacing:.08em;overflow-x:clip}
+button{font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;min-height:48px;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:.45rem .9rem;text-align:left}
+button:focus-visible,summary:focus-visible,a:focus-visible,g[role=button]:focus-visible{outline:4px solid #2a7de1;outline-offset:3px}
+button[aria-pressed=true],button[aria-current=true]{background:var(--ink);color:var(--bg)}
+a{color:inherit}h1,h2,h3,p{margin:0}
+h1{font-size:clamp(1.6rem,4.6vw,2.5rem);line-height:1.1;font-weight:800}
+h2{font-size:clamp(1.35rem,3.6vw,1.9rem);line-height:1.2;font-weight:800}h3{font-size:1.15rem;line-height:1.3;font-weight:800}
+.wrap{max-width:1160px;margin:auto;padding-inline:16px}
+header{background:var(--honey);padding-block:14px 0}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.set{flex:none;display:flex;gap:8px;align-items:center}.set button{padding:.3rem .7rem}
+.sw{width:48px;height:48px;flex:none;border-radius:50%;padding:0!important}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}
+nav button{border-radius:14px 14px 0 0;border-bottom:0;text-align:center;font-weight:600;line-height:1.2;padding:.6rem .3rem;font-size:clamp(.74rem,2.4vw,1rem)}
+nav button.done::after{content:" ✓"}
+nav button[aria-current=true]{background:var(--bg);color:var(--ink)}
+main section{padding-block:20px 40px}section[hidden]{display:none}
+.lead{margin:.3rem 0 1rem;max-width:58ch}
+#bench,#mixart,#backart,#stall,#bld{display:block;width:100%;height:auto;border-radius:18px;border:3px solid var(--line);background:#9fd4ee}
+svg g[role=button]{cursor:pointer}
+#art{animation:in .6s}@keyframes in{from{opacity:0}}
+.pulse{animation:p 1.8s infinite;transform-box:fill-box;transform-origin:center}@keyframes p{50%{transform:scale(1.25);opacity:.45}}
+.roll{animation:roll 5s ease-out}@keyframes roll{from{transform:translateX(-700px)}}
+.panel{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:12px}
+.panel p{max-width:58ch;margin-top:.4rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.say{background:var(--ink);color:var(--bg);font-weight:600;margin-top:.8rem;margin-right:8px}
+.say::before{content:"";display:inline-block;border-left:.7em solid;border-block:.45em solid transparent;margin-right:.5em}
+.say.on::before{border:0;width:.75em;height:.75em;background:currentColor}
+.go{background:var(--red);border-color:var(--red);color:#fff;font-weight:600;margin-top:.8rem}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start}.two .panel{margin:0}#map{display:block;width:100%;height:auto;border:3px solid var(--line);border-radius:18px}
+.big{font-weight:800;font-size:1.2rem;min-height:84px;text-align:center}.bin h3{margin-bottom:.3rem}.bin{margin:0!important}
+.word{font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.ev{display:grid;grid-template-columns:74px minmax(0,1fr);gap:12px;align-items:center;width:100%;font-weight:600;line-height:1.35;padding:.6rem .8rem}
+.ev svg{width:74px;height:62px}.ev small{display:block;font-size:1.25rem;font-weight:800}
+.ev.right{background:var(--honey)}.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.row{display:grid;grid-template-columns:4rem minmax(0,1fr) 3.4rem;gap:10px;align-items:center;padding:7px 0;font-weight:600}
+.row b{font-size:1.15rem;font-weight:800;text-align:right}.ppl{height:44px;display:block}
+.q{border:3px dashed var(--line);border-radius:12px;height:44px;display:grid;place-items:center}
+.sides{display:flex;flex-wrap:wrap;gap:10px;margin-top:.8rem}.sides button{margin:0;flex:1 1 150px;text-align:center;font-weight:600}
+#scales{display:block;width:100%;max-width:640px;margin:0 auto}#beam{transition:transform .6s;transform-origin:320px 60px}.pan{transition:transform .6s}
+label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer}input[type=checkbox]{width:28px;height:28px;flex:none;accent-color:var(--red)}
+details{border-top:3px solid var(--line);padding:14px 0 40px;font-size:.88rem}summary{cursor:pointer;font-weight:600;min-height:44px;font-size:1rem}details li{margin:.4rem 0}details p{max-width:66ch;margin:.6rem 0}
+@media(max-width:600px){.top{flex-wrap:nowrap}h1{font-size:1.4rem}nav{gap:3px}nav button{padding-inline:.1rem;letter-spacing:0;word-spacing:0}nav button.done::after{content:"✓";display:block}.row{grid-template-columns:3.2rem minmax(0,1fr) 2.7rem;gap:8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+table{border-collapse:separate;border-spacing:5px;width:100%;table-layout:fixed}thead th{font-size:.78rem;text-align:center;letter-spacing:0}thead th:first-child{width:27%}tbody th{font-size:.82rem;line-height:1.2;text-align:left}tbody th svg{display:block;width:54px;height:44px}td button{width:100%;min-height:58px;padding:0;text-align:center;font-weight:800;font-size:1.05rem}td .y{background:#1f6b3a;color:#fff}td .n{background:var(--honey)}td button[aria-pressed=true]{outline:5px solid var(--red);background:var(--card);color:var(--ink)}td .y[aria-pressed=true]{background:#1f6b3a;color:#fff}td .n[aria-pressed=true]{background:var(--honey)}#mixart,#backart{max-width:760px;margin-inline:auto}.mv{transition:transform .5s}
+/* inside the app */
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;--bg:#fffaf0;--card:#fff;--ink:#17163b;--line:#17163b;--soft:#4c4b70;--honey:#ffe14a;--red:#d4205f;--ppl:#d4205f}
+html,body{background:var(--bg)}header,details{display:none!important}main section{padding-block:4px 8px}.wrap{padding-inline:4px}
+</style></head><body>
+<header><div class="wrap">
+<div class="top"><h1>Materials lab</h1><div class="set">
+<button id="big" aria-pressed="false" aria-label="Bigger text">A+</button><button id="tint" class="sw" aria-label="Change page colour" title="Change page colour"><svg viewBox="0 0 40 40" width="40" height="40" style="display:block;margin:auto"><path d="M20 3v34A17 17 0 0 1 20 3" fill="#fbdcd8"/><path d="M20 3v34A17 17 0 0 0 20 3" fill="#8fc6ec"/><circle cx="20" cy="20" r="17" fill="none" stroke="#1c2748" stroke-width="2"/></svg></button></div></div>
+<nav aria-label="Activities"><button data-v="test">Test it</button><button data-v="mix">Mixtures</button><button data-v="back">Change it back</button><button data-v="people">Scientists</button><button data-v="home">Try at home</button></nav>
+</div></header>
+<main class="wrap">
+<section id="s-test"><h2>Test the materials</h2><p class="lead">A material is what something is made of. Tap a box in the table to do a test.</p>
+<div class="two"><div><svg id="bench" viewBox="0 0 640 330" role="img" aria-label="Science bench"></svg><div class="panel" id="tmsg" aria-live="polite" style="margin-top:12px"></div></div><div id="grid"></div></div>
+<h2 style="margin-top:32px">Use your results</h2><div class="panel" id="umsg" aria-live="polite"></div></section>
+<section id="s-mix" hidden><h2>Pull the mixture apart</h2><p class="lead">A mixture is two or more things mixed up together. Which tool will separate them?</p><svg id="mixart" viewBox="0 0 640 330" role="img" aria-label="Mixture"></svg><div class="panel" id="mmsg" aria-live="polite"></div></section>
+<section id="s-back" hidden><h2>Can you change it back?</h2><p class="lead">A reversible change can be undone. An irreversible change makes a new material, and you can’t easily get the old one back.</p><svg id="backart" viewBox="0 0 640 330" role="img" aria-label="A change"></svg><div class="panel" id="bmsg" aria-live="polite"></div></section>
+<section id="s-people" hidden><h2>Three people who made new materials</h2><p class="lead">Your class will learn about these scientists. Tap Read to me on each card.</p><div class="grid" id="inv"></div><div class="panel" id="imsg" aria-live="polite"></div></section>
+<section id="s-home" hidden><h2>Try it at home</h2><p class="lead">Do these with a grown-up. Tick each one when it is done. Never taste your experiments.</p><div id="jobs"></div></section>
+<details><summary>For grown-ups</summary><p>This follows the school’s Term 3 science topic: the properties of materials and how they change, with the scientists Spencer Silver, Ruth Benerito and Stephanie Kwolek. It covers the Year 5 national curriculum points on grouping materials, dissolving, separating mixtures, and reversible and irreversible changes.</p>
+<ul><li>“Light” in the tests means light shining clearly through, which is called transparent.</li><li>Sources: <a href="https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study/national-curriculum-in-england-science-programmes-of-study">national curriculum for science</a>, <a href="https://lemelson.mit.edu/resources/art-fry-spencer-silver">Spencer Silver</a>, <a href="https://axial.acs.org/2020/02/11/10-inventions-by-women-chemists/">Ruth Benerito</a>, <a href="https://sciencehistory.org/historical-profile/stephanie-l-kwolek">Stephanie Kwolek</a>.</li></ul><button id="reset">Start everything again</button></details>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),K='materials-lab-1',START=()=>({t:{},u:0,x:0,b:0,i:0,jobs:{}});
+let S={...START(),big:0,tint:'',view:'test'},onLeave=()=>{};
+try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+const tell=m=>parent.postMessage({app:"mix",...m},"*");
+try{const p=JSON.parse(name||"null");if(p?.big!=null)Object.assign(S,p)}catch(e){}
+const save=()=>{tell({t:"state",k:K,s:S});try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+
+/* ---- read aloud ---- */
+let T=null,on=null;
+const quiet=()=>{if(on)tell({t:'quiet'});on?.classList.remove('on');on=null};
+addEventListener('message',e=>{if(e.source===parent&&e.data?.t==='said'){on?.classList.remove('on');on=null}});
+function say(b){const was=on===b;quiet();if(was)return;on=b;b.classList.add('on');tell({t:'say',text:b.dataset.say,lang:b.dataset.lang||'en'})}
+const esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const sayB=(t,l='en')=>true?`<button class="say" data-lang="${l}" data-say="${esc(t)}">${l==='fr'?'Listen in French':'Read to me'}</button>`:'';
+document.addEventListener('click',e=>{const b=e.target.closest('.say');if(b)say(b)});
+
+/* ---- drawing kit ---- */
+const R=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${o}/>`;
+const P=(d,f,o='')=>`<path d="${d}" fill="${f}" ${o}/>`;
+const C=(x,y,r,f,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`;
+const at=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})">${c}</g>`;
+const tx=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="24" font-weight="800" fill="#1c2748">${t}</text>`;
+/* a tap-the-answer quiz: key in S, panel id, questions, closing line, next tab */
+const quizzes=[];
+function quiz(k,id,Z,end,next,label){let h='';const d=()=>{const n=S[k];$(id).innerHTML=n<Z.length?`${h?`<p class="word" style="margin:0 0 .8rem">${h}</p>`:''}<h3>${Z[n][0]}</h3>${sayB(h+' '+Z[n][0]+' '+Z[n][1].join(', or ')+'?')}<div class="sides">${Z[n][1].map((a,i)=>`<button data-z="${i}">${a}</button>`).join('')}</div>`:`<h3>${h} ${end}</h3>${sayB(h+' '+end)}<button class="go" data-re="${k}">Play again</button><button class="go" data-go="${next}">${label}</button>`};
+ quizzes.push(d);$(id).addEventListener('click',e=>{const z=e.target.dataset.z;if(z){quiet();const c=Z[S[k]];if(+z===c[2]){h='Yes! '+c[3];S[k]++}else h='Not that one. Have another go.';save();d();tabs()}else if(e.target.dataset.re)h=''})}
+function jobsOn(a){$('jobs').innerHTML=a.map((j,i)=>`<label><input type="checkbox" id="job${i}" ${S.jobs[i]?'checked':''}><span>${j}</span></label>`).join('');$('jobs').onchange=e=>{S.jobs[e.target.id.slice(3)]=e.target.checked;save();tabs()}}
+
+/* ---- materials ---- */
+const M=[['Iron nail',R(-46,-8,82,16,'#8d99a6')+R(-46,-8,82,5,'#c0cad3')+P('M36-8L58 0 36 8Z','#8d99a6')+R(-56,-18,12,36,'#6d7884'),'1100'],
+['Copper wire',P('M-60 6Q-40-34-20 0T20 0 60-6','none','stroke="#a95a26" stroke-width="13" stroke-linecap="round"')+P('M-60 2Q-40-38-20-4T20-4 60-10','none','stroke="#e59457" stroke-width="4" stroke-linecap="round"'),'0100'],
+['Glass',R(-42,-42,84,84,'#cdeaf5','opacity=".75" stroke="#5f93ab" stroke-width="5" rx="4"')+P('M-26 20L14-30M-8 28L28-18','none','stroke="#fff" stroke-width="6" stroke-linecap="round"'),'0010'],
+['Wood',R(-50,-28,100,56,'#c58a4a','rx="4"')+P('M-50-10Q0-22 50-8M-50 8Q-10-2 50 12','none','stroke="#8a5a2b" stroke-width="4"')+C(12,2,7,'#8a5a2b'),'0000'],
+['Clear plastic',P('M-18 44V-14Q-18-24-9-30V-46H9V-30Q18-24 18-14V44Z','#d8f0ea','opacity=".85" stroke="#4f9a8a" stroke-width="4"')+R(-12,-56,24,12,'#c22f23')+R(-17,0,34,18,'#4f9a8a','opacity=".5"'),'0010'],
+['Sugar cube',P('M-30-14L0-28 30-14 0 0Z','#fff','stroke="#a99" stroke-width="3" stroke-linejoin="round"')+P('M-30-14V18L0 34V0Z','#f1e8e2','stroke="#a99" stroke-width="3" stroke-linejoin="round"')+P('M30-14V18L0 34V0Z','#ddd0c8','stroke="#a99" stroke-width="3" stroke-linejoin="round"'),'0001']];
+const TS=[['Magnet','Does it stick to a magnet?','sticks to the magnet. It is magnetic.','does not stick. It is not magnetic.'],['Electric','Does electricity go through it?','lights the bulb. It conducts electricity.','does not light the bulb. It is an insulator.'],['Light','Can you see clearly through it?','lets light through. It is transparent.','blocks the view. It is not transparent.'],['Water','Does it dissolve in water?','dissolves. It is soluble.','does not dissolve. It is insoluble.']];
+let now=[0,0],shown=null;
+const desk=(c='#bfe3ee')=>R(0,0,640,330,c)+R(0,262,640,68,'#8a5a34')+R(0,262,640,10,'#b67c4a');
+function bench(){const [m,t]=now,y=shown===null?null:M[m][2][t]==='1',it=M[m][1];let h=desk();
+ if(t===0)h+=P('M250 30V96A70 70 0 0 0 390 96V30H350V96A30 30 0 0 1 290 96V30Z','#c22f23')+R(250,22,40,28,'#dfe6ec')+R(350,22,40,28,'#dfe6ec')+`<g transform="translate(320 ${y?200:226})" class="mv">${it}</g>`+(y?P('M250 190l-18-12M390 190l18-12M250 214h-22M390 214h22','none','stroke="#1c2748" stroke-width="5" stroke-linecap="round"'):'');
+ if(t===0)h=h.replace('M250 30V96A70 70 0 0 0 390 96V30H350V96A30 30 0 0 1 290 96V30Z','M250 150V84A70 70 0 0 1 390 84V150H350V84A30 30 0 0 0 290 84V150Z').replace(R(250,22,40,28,'#dfe6ec'),R(250,128,40,28,'#dfe6ec')).replace(R(350,22,40,28,'#dfe6ec'),R(350,128,40,28,'#dfe6ec'));
+ if(t===1)h+=P('M120 240V90H470','none','stroke="#1c2748" stroke-width="7"')+P('M160 240H254M386 240H500V170','none','stroke="#1c2748" stroke-width="7"')+R(70,206,110,56,'#f4bd45','rx="8"')+R(70,206,30,56,'#1c2748','rx="8"')+tx(140,242,'+')+(y?C(500,110,86,'#ffe27a','opacity=".6"'):'')+C(500,110,46,y?'#fff3a8':'#e8edf0','stroke="#1c2748" stroke-width="5"')+P('M486 142V112L494 122 500 108 506 122 514 112V142','none',`stroke="${y?'#e0641e':'#68727c'}" stroke-width="4"`)+R(480,150,40,28,'#8d99a6')+P('M470 90V160H482','none','stroke="#1c2748" stroke-width="7"')+at(320,238,1.05,it);
+ if(t===2)h+=P(`M150 150L${y?560:320} ${y?60:108}V${y?270:212}L150 190Z`,'#fff3a8','opacity=".9"')+R(552,40,14,222,'#f6efe0')+(y?C(559,165,8,'#ffd23f'):'')+R(60,146,92,48,'#c22f23','rx="8"')+R(140,136,20,68,'#8a1f16','rx="4"')+at(330,172,1.3,it)+R(290,226,80,36,'#5f6b78');
+ if(t===3)h+=P('M230 70V250Q230 262 242 262H398Q410 262 410 250V70','#fff','opacity=".5"')+P('M232 120V250Q232 260 242 260H398Q408 260 408 250V120Z','#5fb2dc','opacity=".75"')+(y?Array.from({length:16},(_,i)=>C(250+(i*47)%142,140+(i*29)%104,4,'#fff')).join(''):at(320,214,.95,it))+P('M230 70V250Q230 262 242 262H398Q410 262 410 250V70','none','stroke="#1c2748" stroke-width="6"');
+ $('bench').innerHTML=h}
+function test(){const [m,t]=now,k=m+'-'+t,n=Object.keys(S.t).length,q=`${M[m][0]}. ${TS[t][1]}`;
+ $('grid').innerHTML=`<table><thead><tr><th></th>${TS.map(x=>`<th scope="col">${x[0]}</th>`).join('')}</tr></thead><tbody>${M.map((x,i)=>`<tr><th scope="row"><svg viewBox="-64 -60 128 116" aria-hidden="true">${x[1]}</svg>${x[0]}</th>${TS.map((_,j)=>{const d=S.t[i+'-'+j],v=x[2][j]==='1';return `<td><button data-m="${i}" data-t="${j}" class="${d?(v?'y':'n'):''}" aria-pressed="${i===m&&j===t}" aria-label="${x[0]}, ${TS[j][0]}${d?(v?', yes':', no'):''}">${d?(v?'Yes':'No'):'?'}</button></td>`}).join('')}</tr>`).join('')}</tbody></table><p class="word">${n} of 24 tests done</p>`;
+ if(shown===null)$('tmsg').innerHTML=`<h3>${q}</h3><p>What do you think?</p>${sayB(q+' What do you think?')}<div class="sides"><button data-a="1">Yes</button><button data-a="0">No</button></div>`;
+ else{const y=M[m][2][t]==='1',x=(shown==='-'?'':shown===(y?'1':'0')?'You were right! ':'Surprise! ')+`The ${M[m][0].toLowerCase()} ${y?TS[t][2]:TS[t][3]}`;$('tmsg').innerHTML=`<h3>${x}</h3>${sayB(x)}<button class="go" id="nt">Next test</button>`}
+ bench()}
+const pickT=(m,t)=>{quiet();now=[m,t];shown=S.t[m+'-'+t]?'-':null;test()};
+$('grid').onclick=e=>{const b=e.target.closest('[data-m]');if(b){pickT(+b.dataset.m,+b.dataset.t);$('bench').scrollIntoView({block:'nearest'})}};
+$('tmsg').onclick=e=>{const a=e.target.dataset.a;if(a){quiet();shown=a;S.t[now.join('-')]=1;save();test()}else if(e.target.id==='nt'){for(let i=1;i<=24;i++){const k=(now[0]*4+now[1]+i)%24,m=k>>2,t=k&3;if(!S.t[m+'-'+t]||i===24){pickT(m,t);break}}}};
+quiz('u','umsg',[['Which material is best for a window?',['Wood','Glass','Iron'],1,'Glass is transparent, so you can see out.'],['Which is best for the inside of an electric wire?',['Copper','Clear plastic','Wood'],0,'Copper conducts electricity well.'],['Which is best to cover an electric wire and keep you safe?',['Iron','Copper','Plastic'],2,'Plastic is an insulator, so electricity can’t get through.'],['You drop nails in the grass. What would find them fast?',['A torch','A magnet','A jug of water'],1,'Iron is magnetic.']],'Great work! You used properties to choose materials. That is what designers do.','mix','Next: Mixtures');
+
+/* ---- mixtures ---- */
+const TL=['Sieve','Filter paper','Let the water dry up','Magnet'],dot=(n,x,y,w,h,r,c)=>Array.from({length:n},(_,i)=>C(x+(i*61)%w,y+(i*37)%h,r,c)).join('');
+const bowl=(x,c)=>P(`M${x-100} 170H${x+100}Q${x+90} 262 ${x} 262T${x-100} 170Z`,'#f6efe0','stroke="#1c2748" stroke-width="5"')+`<g>${c}</g>`;
+const jar=(x,c,lvl=130)=>P(`M${x-70} ${lvl}V258H${x+70}V${lvl}Z`,c,'opacity=".85"')+P(`M${x-72} 90V260H${x+72}V90`,'none','stroke="#1c2748" stroke-width="6"');
+const clips=(x,y,n)=>Array.from({length:n},(_,i)=>`<g transform="translate(${x+i*26} ${y+(i%2)*16}) rotate(${i*40})">${P('M-5 12V-8a5 5 0 0 1 10 0V10a3 3 0 0 1-6 0V-4','none','stroke="#6d7884" stroke-width="3"')}</g>`).join('');
+const X=[['Rice and flour',0,'The tiny flour falls through the holes. The big rice stays in the sieve.',bowl(320,dot(40,250,184,140,50,6,'#fff')+dot(26,252,182,136,48,5,'#d9b56a')),bowl(320,dot(40,262,215,116,26,5,'#fff'))+P('M200 80H440Q430 150 320 150T200 80Z','#c0cad3','stroke="#1c2748" stroke-width="5" stroke-dasharray="7 5"')+dot(22,250,92,140,38,6,'#d9b56a')],
+['Sand and water',1,'Water goes through the paper. The sand is too big, so it gets stuck.',jar(320,'#c9b98a')+dot(50,258,150,124,96,4,'#a07a3c'),jar(320,'#8fcbe8',180)+P('M230 40H410L320 150Z','#fff','stroke="#1c2748" stroke-width="5" stroke-linejoin="round"')+P('M268 88H372L320 150Z','#c99a4e')+C(320,168,6,'#4a9fce')],
+['Salt dissolved in water',2,'The water turns into a gas and floats away. That is evaporation. The salt is left behind.',jar(320,'#8fcbe8')+dot(12,262,150,116,90,2.5,'#fff'),P('M200 220H440L420 258H220Z','#f6efe0','stroke="#1c2748" stroke-width="5"')+dot(40,232,226,176,18,5,'#fff')+[260,320,380].map(x=>P(`M${x} 200q-18-22 0-44t0-44`,'none','stroke="#fff" stroke-width="9" stroke-linecap="round"')).join('')+C(560,70,36,'#ffe27a')],
+['Steel paper clips and sand',3,'Steel is magnetic, so the clips jump to the magnet. The sand stays put.',bowl(320,dot(50,250,184,140,52,5,'#c99a4e')+clips(262,196,6)),bowl(320,dot(50,250,192,140,46,5,'#c99a4e'))+P('M260 120V64A60 60 0 0 1 380 64V120H346V64A26 26 0 0 0 294 64V120Z','#c22f23')+R(260,104,34,20,'#dfe6ec')+R(346,104,34,20,'#dfe6ec')+clips(258,136,6)]];
+let xh='',xd=0;
+function mix(){const n=S.x,L=X.length;const c=X[Math.min(n,L-1)];
+ if(n>=L){$('mixart').innerHTML=desk()+c[4];const e='You can separate all kinds of mixtures now. Sieve, filter, evaporate or use a magnet.';$('mmsg').innerHTML=`<h2>Mixture master!</h2><p>${e}</p>${sayB(e)}<button class="go" data-re="x">Play again</button><button class="go" data-go="back">Next: Can you change it back?</button>`;return}
+ $('mixart').innerHTML=desk()+c[xd?4:3];
+ $('mmsg').innerHTML=xd?`<h2>Yes!</h2><p>${c[2]}</p>${sayB('Yes! '+c[2])}<button class="go" id="mn">Next</button>`:`<h2>${c[0]}</h2>${xh?`<p class="word">${xh}</p>`:'<p>Pick a tool.</p>'}${sayB(c[0]+'. '+(xh||'Pick a tool.')+' '+TL.join('. '))}<div class="sides">${TL.map((t,i)=>`<button data-k="${i}">${t}</button>`).join('')}</div>`}
+$('mmsg').onclick=e=>{const k=e.target.dataset.k;if(k){quiet();if(+k===X[S.x][1]){xd=1;xh=''}else xh='That won’t separate these. Try a different tool.';mix()}else if(e.target.id==='mn'){quiet();xd=0;S.x++;save();mix();tabs()}};
+
+/* ---- reversible ---- */
+const flame=(x,y,s=1)=>at(x,y,s,P('M0 0Q-44-20-22-66-14-48-4-52-10-90 18-110 10-78 32-58 48-20 0 0Z','#f07a1f')+P('M2 0Q-20-12-8-38 0-28 6-52 26-24 2 0Z','#ffd23f'));
+const arrow=P('M284 160H340V136L376 172 340 208V184H284Z','#1c2748');
+const cube=(x,y)=>at(x,y,2,P('M-30-14L0-28 30-14 0 0Z','#e3f6fd','stroke="#5f93ab" stroke-width="2"')+P('M-30-14V18L0 34V0Z','#bfe6f5','stroke="#5f93ab" stroke-width="2"')+P('M30-14V18L0 34V0Z','#9fd4ea','stroke="#5f93ab" stroke-width="2"'));
+const nail=(c,d)=>at(150,180,1.8,R(-46,-8,82,16,c)+P('M36-8L58 0 36 8Z',c)+R(-56,-18,12,36,d));
+const log=(x,c,d)=>R(x-80,196,160,46,c,'rx="22"')+C(x+72,219,20,d)+C(x+72,219,9,c);
+const B=[['Ice melts',1,'Put the water in a freezer and it turns back to ice.',cube(150,200),P('M390 252Q400 226 450 230 500 216 540 232 590 236 580 256 490 268 390 252Z','#6fbfe4')],
+['Wood burns',0,'It turns into ash and smoke. You can’t turn ash back into wood.',log(150,'#a86d36','#dcb27a'),flame(480,240,1.3)+P('M400 256Q480 220 560 256Z','#6b6f76')],
+['Salt dissolves in water',1,'Let the water evaporate and you get the salt back.',P('M90 250Q150 160 210 250Z','#fff','stroke="#a99" stroke-width="4"'),jar(480,'#8fcbe8')+dot(16,424,150,114,90,3,'#fff')],
+['Iron goes rusty',0,'Rust is a new material. It is made when iron, water and air meet.',nail('#8d99a6','#6d7884'),`<g transform="translate(330 0)">${nail('#b4561f','#8a3d12')}${dot(14,80,168,150,26,4,'#7a3510')}</g>`],
+['Vinegar meets bicarbonate of soda',0,'It fizzes and makes a gas. That gas is a new material.',at(150,250,1,R(-30,-96,60,96,'#d9e8c0','stroke="#1c2748" stroke-width="4" rx="8"')+R(-14,-130,28,36,'#d9e8c0','stroke="#1c2748" stroke-width="4"')+R(-30,-64,60,34,'#fff')),jar(480,'#eef3e0',150)+dot(26,416,70,130,110,10,'#fff')],
+['Chocolate melts',1,'Cool it down and it goes hard again.',at(150,200,1,[0,1,2].map(i=>[0,1].map(j=>R(-75+i*50,-50+j*50,46,46,'#6b3a1f','rx="6"')+R(-67+i*50,-42+j*50,30,8,'#8f5630','rx="4"')).join('')).join('')),P('M386 250Q396 214 446 222 500 202 548 226 598 232 580 256 490 270 386 250Z','#6b3a1f')+P('M430 232Q470 220 510 228','none','stroke="#a06a42" stroke-width="7" stroke-linecap="round"')],
+['An egg is cooked',0,'The runny egg goes hard. You can’t un-cook an egg!',P('M150 128Q206 190 190 226 176 256 150 256T110 226Q94 190 150 128Z','#f3d2ae','stroke="#c79a6b" stroke-width="4"'),P('M390 226Q390 180 450 190 500 158 544 194 596 206 572 240 530 268 470 256 398 262 390 226Z','#fff','stroke="#d8cfc0" stroke-width="4"')+C(486,218,28,'#f4b51f')]];
+let bh='',bd=0;
+function back(){const n=S.b,L=B.length,c=B[Math.min(n,L-1)];$('backart').innerHTML=desk('#f7dcae')+c[3]+arrow+c[4];
+ if(n>=L){const e='Melting, freezing and dissolving can be reversed. Burning, rusting and cooking make new materials.';$('bmsg').innerHTML=`<h2>You did it!</h2><p>${e}</p>${sayB(e)}<button class="go" data-re="b">Play again</button><button class="go" data-go="people">Next: The scientists</button>`;return}
+ const rv=c[1]?'Reversible':'Irreversible';
+ $('bmsg').innerHTML=bd?`<h2>Yes! ${rv}.</h2><p>${c[2]}</p>${sayB('Yes! '+rv+'. '+c[2])}<button class="go" id="bn">Next</button>`:`<h2>${c[0]}</h2><p${bh?' class="word"':''}>${bh||'Can you change it back?'}</p>${sayB(c[0]+'. '+(bh||'Can you change it back?'))}<div class="sides"><button data-r="1">Yes, reversible</button><button data-r="0">No, irreversible</button></div>`}
+$('bmsg').onclick=e=>{const r=e.target.dataset.r;if(r){quiet();if(+r===B[S.b][1]){bd=1;bh=''}else bh='Have another think. Is a new material made?';back()}else if(e.target.id==='bn'){quiet();bd=0;S.b++;save();back();tabs()}};
+
+/* ---- inventors ---- */
+const I=[['Spencer Silver','He tried to make a super strong glue in 1968. It came out weak! But it could stick and peel off again. It was later used for sticky notes.',R(60,30,100,100,'#ffe066')+P('M160 130V100L130 130Z','#d9b52f')+R(120,60,100,100,'#ff9a80')+P('M220 160V130L190 160Z','#c9614a')+P('M140 92H200M140 112H190','none','stroke="#1c2748" stroke-width="5" stroke-linecap="round"')],
+['Ruth Benerito','She found a way to treat cotton so clothes don’t crease so much. That meant a lot less ironing!',P('M90 30L50 56 66 92 84 84V162H196V84L214 92 230 56 190 30Q140 60 90 30Z','#fff','stroke="#1c2748" stroke-width="5" stroke-linejoin="round"')+P('M140 50V160','none','stroke="#7fb5d6" stroke-width="5"')+[80,108,136].map(y=>C(150,y,4,'#1c2748')).join('')],
+['Stephanie Kwolek','In 1965 she made a new fibre. It became Kevlar. It is light but very strong. It is used in vests that protect police officers.',P('M96 26L74 70V160H206V70L184 26H164Q140 70 116 26Z','#34507a','stroke="#1c2748" stroke-width="5" stroke-linejoin="round"')+P('M74 104H206M74 132H206','none','stroke="#8fb0d8" stroke-width="6"')]];
+$('inv').innerHTML=I.map(x=>`<div class="panel" style="margin:0"><svg viewBox="30 10 220 165" style="display:block;width:100%;max-height:170px" aria-hidden="true">${x[2]}</svg><h3>${x[0]}</h3><p>${x[1]}</p><span class="sl" data-t="${esc(x[0]+'. '+x[1])}"></span></div>`).join('');
+quiz('i','imsg',[['You stick a note on the fridge, then peel it off. Who do you thank?',I.map(x=>x[0]),0,'His weak glue was just right.'],['Your cotton shirt has hardly any creases. Who do you thank?',I.map(x=>x[0]),1,'She helped cotton stay smooth.'],['A police officer’s vest keeps them safe. Who do you thank?',I.map(x=>x[0]),2,'Kevlar is very strong.']],'You know all three scientists! A mistake can turn into a great idea.','home','Next: Try it at home');
+jobsOn(['Stir a spoon of salt into warm water. Where did the salt go?','Pour that salty water onto a plate. Leave it somewhere warm for a few days. What is left?','Put some vinegar on a spoon of bicarbonate of soda. What do you see and hear?','Which melts first: an ice cube in the sun or one in the shade? Keep everything else the same. That is a fair test.','Take a magnet round the house. Which things stick? Keep it away from phones and computers.']);
+function draw(){test();mix();back();document.querySelectorAll('.sl').forEach(s=>s.innerHTML=sayB(s.dataset.t));quizzes.forEach(q=>q())}
+
+/* ---- shell ---- */
+const V=['test', 'mix', 'back', 'people', 'home'],fin={test:()=>S.u>=4,mix:()=>S.x>=X.length,back:()=>S.b>=B.length,people:()=>S.i>=3,home:()=>Object.values(S.jobs).filter(Boolean).length>=5};
+function tabs(){tell({t:'done',k:K,d:Object.fromEntries(Object.keys(fin).map(k=>[k,!!fin[k]()]))});document.querySelectorAll('nav button').forEach(b=>{b.setAttribute('aria-current',b.dataset.v===S.view);b.classList.toggle('done',!!fin[b.dataset.v]())})}
+function show(v){quiet();onLeave();S.view=v;save();V.forEach(x=>$('s-'+x).hidden=x!==v);tabs()}
+const go=v=>tell({t:'go',k:K,v});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v],[data-go],[data-re]');if(!b)return;if(b.dataset.re){quiet();S[b.dataset.re]=0;save();draw();tabs()}else go(b.dataset.v||b.dataset.go)});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(V.includes(h))show(h)});
+const TT=['','blue','pink','straw','night'],D=document.documentElement;
+function look(){D.toggleAttribute('data-big',!!S.big);$('big').setAttribute('aria-pressed',!!S.big);S.tint?D.dataset.tint=S.tint:delete D.dataset.tint}
+$('big').onclick=()=>{S.big=S.big?0:1;save();look()};
+$('tint').onclick=()=>{S.tint=TT[(TT.indexOf(S.tint)+1)%5];save();look()};
+$('reset').onclick=()=>{quiet();Object.assign(S,START(),{view:V[0]});save();try{history.replaceState(null,'','#'+V[0])}catch(e){}location.reload()};
+look();draw();show(V.includes(location.hash.slice(1))?location.hash.slice(1):S.view);
+new ResizeObserver(()=>tell({t:'size',h:Math.ceil(document.body.getBoundingClientRect().height)})).observe(document.body);
+}
+</script></body></html>
