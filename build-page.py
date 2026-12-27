@@ -29,6 +29,49 @@ def old(code):
     assert '</script' not in out.lower()
     return out
 
+RULE = re.compile(r'([^{}]+)\{([^{}]*)\}')
+VALUE = r'((?:[^;{}"\'`()]|\((?:[^()]|\([^()]*\))*\))+)'
+
+def sides(m):
+    """padding-inline and padding-block, spelled the way Safari before 14.1 knows them."""
+    kind, way, value = m.groups()
+    parts = re.findall(r'(?:[^\s()]|\((?:[^()]|\([^()]*\))*\))+', value.replace('!important', ''))
+    a, b = ('left', 'right') if way == 'inline' else ('top', 'bottom')
+    end = '!important' if '!important' in value else ''
+    return f'{kind}-{a}:{parts[0]}{end};{kind}-{b}:{parts[-1]}{end}'
+
+def old_css(css):
+    """Give flex rows margins where the browser ignores "gap" (compat.js adds the class nogap)."""
+    flex = {}
+    def rule(m):
+        sel, body = m.group(1), m.group(2)
+        gap = re.search(r'(?:^|;)\s*gap:([^;]+)', body)
+        names = [x.strip() for x in re.sub(r'/\*.*?\*/', '', sel, flags=re.S).split(',')]
+        if re.search(r'display:(inline-)?flex', body):
+            kind = 'wrap' if 'flex-wrap:wrap' in body else 'column' if 'direction:column' in body else 'row'
+            for x in names:
+                flex[x] = kind
+        out = m.group(0)
+        if not gap or 'display:grid' in body:
+            return out
+        g = gap.group(1).split()
+        for x in names:
+            kind = flex.get(x) or flex.get(x.split(' ')[-1]) or flex.get('.' + x.split(' ')[-1].strip('.').split('.')[0])
+            if x.startswith(':') or not kind:
+                continue
+            out += {'wrap': f'.nogap {x}>*{{margin-right:{g[-1]};margin-bottom:{g[0]}}}',
+                    'column': f'.nogap {x}>*+*{{margin-top:{g[0]}}}',
+                    'row': f'.nogap {x}>*+*{{margin-left:{g[-1]}}}'}[kind]
+        return out
+    css = RULE.sub(rule, css)
+    # Safari 16 leaves a page blank below its first screen when the body has overflow-x:clip.
+    return css.replace('overflow-x:clip', 'overflow-x:hidden')
+
+def older(text):
+    text = re.sub(r'<style>(.*?)</style>', lambda m: '<style>' + old_css(m.group(1)) + '</style>', text, flags=re.S)
+    text = re.sub(r'height:calc\(100dvh - (\d+px)\)', r'height:calc(100vh - \1);height:calc(100dvh - \1)', text)
+    return re.sub(r'\b(padding|margin)-(inline|block):' + VALUE, sides, text)
+
 GOOGLE = re.compile(r'<link href="https://fonts\.googleapis\.com/[^>]*>')
 FACE = "@font-face{font-family:%s;font-weight:%s;font-display:swap;src:url(%s) format('woff2')}"
 
@@ -37,7 +80,7 @@ version = hashlib.sha256(b''.join(open(p, 'rb').read() for p in sources)).hexdig
 write('version.txt', version + '\n')
 
 for path in glob.glob('play/*.html'):
-    page = read(path)
+    page = older(read(path))
     face = '<style>' + FACE % ('Lexend', '100 900', '../fonts/lexend.woff2') + '</style>'
     page, n = re.subn(r'<script>(.*?)</script>', lambda m: '<script>\n' + old(m.group(1)) + '</script>', page, flags=re.S)
     assert n == 1, (path, n)
@@ -64,7 +107,7 @@ window.addEventListener('load',function(){if(!window.fetch||navigator.onLine===f
 })();
 </script>'''.replace('VERSION', version)
 
-page = read('index.html')
+page = older(read('index.html'))
 page = GOOGLE.sub('', page)
 faces = FACE % ('Lexend', '100 900', font('fonts/lexend.woff2')) + FACE % ('Unbounded', '800', font('fonts/unbounded-800.woff2'))
 page = swap(page, '</style></head>', '</style><style>' + faces + '</style></head>')
@@ -72,7 +115,7 @@ page = swap(page, '<title>', '<link rel="icon" href="favicon.svg">\n<title>')
 page = swap(page, '<main id="m"></main>', '<main id="m"><p id="boot" style="padding:24px;text-align:center">Loading…</p></main>\n<noscript><p style="padding:24px;text-align:center">This site needs JavaScript, which is turned off in this browser.</p></noscript>\n' + GUARD + '<script>\n' + read('compat.js') + '</script>')
 
 def inline(m):
-    return '<script>/* ' + m.group(1) + ' */\n' + old(read(m.group(1))) + '</script>'
+    return '<script>/* ' + m.group(1) + ' */\n' + old(older(read(m.group(1)))) + '</script>'
 
 page, n = re.subn(r'<script src="([a-z]+\.js)"></script>', inline, page)
 assert n >= 7 and '<script src' not in page and 'fonts.googleapis' not in page

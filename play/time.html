@@ -29,24 +29,24 @@ document.documentElement.appendChild(d);c=d.scrollHeight===1;document.documentEl
 :root[data-tint=blue]{--bg:#d3e8f8}:root[data-tint=pink]{--bg:#fbdcd8}:root[data-tint=straw]{--bg:#fdeebf}
 :root[data-tint=night]{color-scheme:dark;--card:#25305a}
 *{box-sizing:border-box;min-width:0}
-html{font-size:18px;overflow-x:clip}html[data-big]{font-size:22px}html[data-big] nav button{font-size:min(3.6vw,1rem)}
-body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 Lexend,Verdana,Arial,sans-serif;letter-spacing:.02em;word-spacing:.08em;overflow-x:clip}
+html{font-size:18px;overflow-x:hidden}html[data-big]{font-size:22px}html[data-big] nav button{font-size:min(3.6vw,1rem)}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 Lexend,Verdana,Arial,sans-serif;letter-spacing:.02em;word-spacing:.08em;overflow-x:hidden}
 button{font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;min-height:48px;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:.45rem .9rem;text-align:left}
 button:focus-visible,summary:focus-visible,a:focus-visible,g[role=button]:focus-visible{outline:4px solid #2a7de1;outline-offset:3px}
 button[aria-pressed=true],button[aria-current=true]{background:var(--ink);color:var(--bg)}
 a{color:inherit}h1,h2,h3,p{margin:0}
 h1{font-size:clamp(1.6rem,4.6vw,2.5rem);line-height:1.1;font-weight:800}
 h2{font-size:clamp(1.35rem,3.6vw,1.9rem);line-height:1.2;font-weight:800}h3{font-size:1.15rem;line-height:1.3;font-weight:800}
-.wrap{max-width:1160px;margin:auto;padding-inline:16px}
-header{background:var(--honey);padding-block:14px 0}
-.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
-.set{flex:none;display:flex;gap:8px;align-items:center}.set button{padding:.3rem .7rem}
+.wrap{max-width:1160px;margin:auto;padding-left:16px;padding-right:16px}
+header{background:var(--honey);padding-top:14px;padding-bottom:0}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}.nogap .top>*{margin-right:16px;margin-bottom:10px}
+.set{flex:none;display:flex;gap:8px;align-items:center}.nogap .set>*+*{margin-left:8px}.set button{padding:.3rem .7rem}
 .sw{width:48px;height:48px;flex:none;border-radius:50%;padding:0!important}
 nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
 nav button{border-radius:14px 14px 0 0;border-bottom:0;text-align:center;font-weight:600;line-height:1.2;padding:.6rem .3rem;font-size:clamp(.74rem,2.4vw,1rem)}
 nav button.done::after{content:" ✓"}
 nav button[aria-current=true]{background:var(--bg);color:var(--ink)}
-main section{padding-block:20px 40px}section[hidden]{display:none}
+main section{padding-top:20px;padding-bottom:40px}section[hidden]{display:none}
 .lead{margin:.3rem 0 1rem;max-width:58ch}
 .track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;margin:4px 0 12px}
 .track::before{content:"";position:absolute;left:10%;right:10%;top:16px;height:12px;border-block:3px solid var(--line);background:repeating-linear-gradient(90deg,var(--line) 0 4px,transparent 4px 14px)}
@@ -61,7 +61,7 @@ main section{padding-block:20px 40px}section[hidden]{display:none}
 .roll{animation:roll 5s ease-out}@keyframes roll{from{transform:translateX(-700px)}}
 .panel{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:12px}
 .panel p{max-width:58ch;margin-top:.4rem}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.nogap .chips>*{margin-right:8px;margin-bottom:8px}
 .say{background:var(--ink);color:var(--bg);font-weight:600;margin-top:.8rem;margin-right:8px}
 .say::before{content:"";display:inline-block;border-left:.7em solid;border-block:.45em solid transparent;margin-right:.5em}
 .say.on::before{border:0;width:.75em;height:.75em;background:currentColor}
@@ -76,16 +76,16 @@ main section{padding-block:20px 40px}section[hidden]{display:none}
 .row{display:grid;grid-template-columns:4rem minmax(0,1fr) 3.4rem;gap:10px;align-items:center;padding:7px 0;font-weight:600}
 .row b{font-size:1.15rem;font-weight:800;text-align:right}.ppl{height:44px;display:block}
 .q{border:3px dashed var(--line);border-radius:12px;height:44px;display:grid;place-items:center}
-.sides{display:flex;flex-wrap:wrap;gap:10px;margin-top:.8rem}.sides button{margin:0;flex:1 1 150px;text-align:center;font-weight:600}
+.sides{display:flex;flex-wrap:wrap;gap:10px;margin-top:.8rem}.nogap .sides>*{margin-right:10px;margin-bottom:10px}.sides button{margin:0;flex:1 1 150px;text-align:center;font-weight:600}
 #scales{display:block;width:100%;max-width:640px;margin:0 auto}#beam{transition:transform .6s;transform-origin:320px 60px}.pan{transition:transform .6s}
-label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer}input[type=checkbox]{width:28px;height:28px;flex:none;accent-color:var(--red)}
+label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer}.nogap label>*+*{margin-left:12px}input[type=checkbox]{width:28px;height:28px;flex:none;accent-color:var(--red)}
 details{border-top:3px solid var(--line);padding:14px 0 40px;font-size:.88rem}summary{cursor:pointer;font-weight:600;min-height:44px;font-size:1rem}details li{margin:.4rem 0}details p{max-width:66ch;margin:.6rem 0}
-@media(max-width:600px){.top{flex-wrap:nowrap}h1{font-size:1.4rem}nav{gap:3px}nav button{padding-inline:.1rem;letter-spacing:0;word-spacing:0}nav button.done::after{content:"✓";display:block}.row{grid-template-columns:3.2rem minmax(0,1fr) 2.7rem;gap:8px}}
+@media(max-width:600px){.top{flex-wrap:nowrap}h1{font-size:1.4rem}nav{gap:3px}nav button{padding-left:.1rem;padding-right:.1rem;letter-spacing:0;word-spacing:0}nav button.done::after{content:"✓";display:block}.row{grid-template-columns:3.2rem minmax(0,1fr) 2.7rem;gap:8px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* inside the app */
 :root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;--bg:#fffaf0;--card:#fff;--ink:#17163b;--line:#17163b;--soft:#4c4b70;--honey:#ffe14a;--red:#d4205f;--ppl:#d4205f}
-html,body{background:var(--bg)}header,details{display:none!important}main section{padding-block:4px 8px}.wrap{padding-inline:4px}
+html,body{background:var(--bg)}header,details{display:none!important}main section{padding-top:4px;padding-bottom:8px}.wrap{padding-left:4px;padding-right:4px}
 </style></head><body>
 <header><div class="wrap">
 <div class="top"><h1>Kingham time machine</h1><div class="set">
