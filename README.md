@@ -8,6 +8,7 @@ It is a plain website with no build step. Open `index.html` through any web serv
 - `topics.js`: subject text, lessons, games and quizzes
 - `terms.js`: the menu of years and terms; add a term's address here to open it
 - `songs.js`: lyrics and beat data
+- `carddata.js`, `cardpics.js`, `cards.js`: flash card text, pictures and how the cards work
 - `play/`: the bigger games
 - `songs/`, `videos/`: sound and video
 
