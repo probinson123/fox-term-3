@@ -14,4 +14,6 @@ It is a plain website with no build step. Open `index.html` through any web serv
 
 "Read to me" uses the voice built into the browser or device. Progress is saved in the browser only, so it does not follow you between devices.
 
-`update-from-project.sh` copies in the latest version of the app adds the tag that asks search engines not to list it, and stamps a new version so that an ordinary refresh shows the update.
+`update-from-project.sh` copies in the latest version of the app adds the tag that asks search engines not to list it, and runs `build-page.py`. That puts the code and fonts inside `index.html`, so the page still opens where a filter such as Screen Time blocks everything else, and stamps a new version so that an ordinary refresh shows the update.
+
+The fonts, Lexend and Unbounded, are used under the SIL Open Font License in `fonts/`.

@@ -10,17 +10,5 @@ for part in play songs videos; do rm -rf "./$part"; cp -r "$src/$part" "$part"; 
 for page in index.html play/*.html; do
   grep -q 'name="robots"' "$page" || sed -i '0,/<meta name="viewport"/s//<meta name="robots" content="noindex">\n&/' "$page"
 done
-grep -q 'rel="icon"' index.html || sed -i 's/<title>/<link rel="icon" href="favicon.svg">\n&/' index.html
-# Browsers keep old copies of files for a while. Stamp the scripts with a version,
-# and have the page reload itself once if a newer version is out.
-v=$(cat index.html ./*.js play/*.html | sha256sum | cut -c1-10)
-echo "$v" > version.txt
-sed -i -E "s/<script src=\"([a-z]+\.js)\">/<script src=\"\1?v=$v\">/g" index.html
-cat > .check.tmp <<END
-<script>fetch('version.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!=='$v'&&sessionStorage.getItem(location.pathname+'v')!==v){sessionStorage.setItem(location.pathname+'v',v);location.reload()}}).catch(()=>{})</script>
-END
-sed -i '/<title>/{
-r .check.tmp
-}' index.html
-rm .check.tmp
+python3 build-page.py
 git status --short
