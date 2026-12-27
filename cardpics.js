@@ -45,7 +45,13 @@ const crowd=(n,y=250,cols=[P,B,T,O,G,K])=>Array.from({length:n},(_,i)=>g(300-(n-
 const grid=(rows,cols,bgc)=>{const n=rows[0].length,s=480/n,h=Math.min(s-8,70);return bg(bgc)+rows.map((q,i)=>[...q].map((k,j)=>r(60+j*s+3,(rows.length>1?70:115)+i*90,s-6,h,k==='.'?'#ffffff80':cols[i],`rx="9" ${k==='.'?'':OL}`)).join('')).join('')+mv('0 0;480 0',n*(n===12?.16:.17),ln('M62 40V260',I,7))};
 const tl=(yr,q)=>land()+g(300,158,1.05,q)+r(60,214,480,14,I,'rx="7"')+c(300,221,18,Y,OL)+tx(yr,300,284,46);
 const field=(q)=>bg(S)+p('M40 270L130 90H470L560 270Z',L,OL)+q;
-
+/* maths, Units 5 and 6 */
+const pv=(h,d,hi=[],f=S)=>{const n=d.length,w=Math.min(90,560/n),x0=300-n*w/2;return bg(f)+d.map((k,i)=>k==='.'?tx('.',x0+i*w+w/2,195,64):r(x0+i*w+4,110,w-8,110,hi.includes(i)?Y:W,`rx="10" ${OL}`)+tx(k,x0+i*w+w/2,186,56)+tx(h[i],x0+i*w+w/2,90,24)).join('')};
+const HT=['100k','10k','1k','100','10','1'],nline=(f,a,b,n,lab,pts)=>{const X=v=>50+500*(v-a)/(b-a);return bg(f)+ln('M50 190H550',I,8)+Array.from({length:n+1},(_,i)=>ln(`M${50+i*500/n} 176V204`,I,5)).join('')+lab.map(l=>tx(l[1],X(l[0]),246,28)).join('')+pts.map(q=>c(X(q[0]),190,13,P)+tx(q[1],X(q[0]),152,32,P)).join('')};
+const fb=(y,k,n,f,l)=>Array.from({length:n},(_,i)=>r(130+i*420/n,y,420/n,56,i<k?f:W,OL)).join('')+frt(l||[k,n],70,y+28),frt=(q,x,y,z=30)=>tx(q[0],x,y-6,z)+ln(`M${x-z*.8} ${y+2}H${x+z*.8}`,I,4)+tx(q[1],x,y+z,z);
+const col=(rows,f,note='')=>bg(f)+r(170,20,260,260,W,`rx="14" ${OL}`)+rows.map((q,i)=>[...q].map((k,j,A)=>tx(k,400-(A.length-1-j)*40,86+i*62,46,i===2?B:I)).join('')).join('')+ln('M190 164H410',I,5)+note;
+const bus=(q,f=L)=>bg(f)+ln('M200 220V110H480',I,9)+tx('3',160,196,66,P)+['4','3','2'].map((k,i)=>tx(k,260+i*80,196,66)).join('')+q;
+const rul=(q,f=S)=>bg(f)+r(20,150,560,110,Y,OL)+Array.from({length:14},(_,i)=>ln(`M${40+i*40} 152v22`,I,4)+(i%5?'':tx(i,40+i*40,204,26))).join('')+tx('cm',500,206,24)+q;
 return{
 'kingham-1':land()+g(300,240,1.8,house())+g(130,250,1.1,tree())+g(470,250,1.1,tree()),
 'kingham-2':land()+g(150,235,1.1,house(BR,Y))+g(300,250,1.35,man(B))+g(400,256,1,man(P))+g(470,250,.9,man(G))+g(530,256,.8,man(O)),
@@ -147,5 +153,49 @@ return{
 'drums-5':[[bg(Y)+g(110,280,1.5,man(P)+p('M30-90L64-110M34-76H70',P,`stroke="${I}" stroke-width="7"`))+`<g opacity=".4">${g(340,280,1.2,man(B))+g(430,280,1.2,man(T))+g(520,280,1.2,man(G))}</g>`,'One person calls…'],[bg(Y)+`<g opacity=".4">${g(110,280,1.5,man(P))}</g>`+[[340,B],[430,T],[520,G]].map(a=>g(a[0],280,1.2,man(a[1])+ln('M-28-96L-42-112M0-112V-128M28-96L42-112',I,6))).join(''),'…everyone answers']],
 'drums-6':grid(['b.s.ss..b.s.ss..'],[P],L),
 'drums-7':grid(['b..b..b..b..','s...s...s...'],[P,B],Y),
-'drums-8':grid(['..s...s...s...s.','b...b...b...b...'],[P,'#9aa3c4'],S)
+'drums-8':grid(['..s...s...s...s.','b...b...b...b...'],[P,'#9aa3c4'],S),
+'million-1':pv(HT,[...'352014'],[0]),
+'million-2':pv(HT,[...'206050'],[0,2,4],L),
+'million-3':bg(Y)+[['40,000',S],['8,000',L],['200',K],['5',W]].map((a,i)=>r(70+i*30,36+i*58,460-i*90,50,a[1],OL)+tx(a[0],300-i*15,74+i*58,34)).join(''),
+'million-4':[[pv(HT.slice(1),[...'49300'],[1]),'49 thousand, 3 hundred'],[pv(HT.slice(1),[...'50300'],[0,1],L),'Add 1 thousand. The 9 rolls over!']],
+'million-5':bg(S)+tx('412,300',300,120,72)+tx('409,999',300,230,72,'#5d5b7d')+r(196,134,50,9,P)+r(196,244,50,9,P),
+'million-6':nline(L,36000,37000,10,[[36000,'36,000'],[36500,'halfway'],[37000,'37,000']],[[36712,'36,712']]),
+'million-7':nline(S,-5,5,10,[-5,-4,-3,-2,-1,0,1,2,3,4,5].map(v=>[v,String(v).replace('-','−')]),[])+r(50,120,240,14,B,'rx="7"')+tx('below zero',170,104,30,B),
+'million-8':nline(S,-5,5,10,[-5,-3,0,4].map(v=>[v,String(v).replace('-','−')]),[])+c(500,190,13,P)+c(150,190,13,B)+ln('M500 170Q325 30 156 164',P,7)+p('M150 172L152 144 176 158Z',P)+tx('7 colder',325,70,32,P),
+'sums-1':col(['3452','2184',''],L,r(380,30,42,240,'#ffe14a55','rx="8"')+ln('M560 60H450M476 40L450 60 476 80',P,9)),
+'sums-2':col(['3426','2147','3'],Y,tx('1',360,46,28,P)+tx('6 + 7 = 13',86,150,26)+ln('M420 270Q500 200 470 60 440 34 384 38',P,5)),
+'sums-3':[[bg(S)+r(150,60,50,200,B,OL)+tx('1 ten',175,44,28)+tx('?',420,180,80),'One ten…'],[bg(S)+`<g opacity=".25">${r(150,60,50,200,B)}</g>`+Array.from({length:10},(_,i)=>r(330+i%5*44,110+(i/5|0)*60,36,36,Y,OL)).join('')+tx('10 ones',435,80,28)+ln('M220 160H300M280 140L300 160 280 180',P,8),'…is worth ten ones.']],
+'sums-4':bg(L)+r(276,40,44,220,Y,'rx="10"')+tx('3',240,130,72)+tx('.',298,130,72,P)+tx('4',356,130,72)+tx('0',420,130,72,P)+tx('2',240,230,72)+tx('.',298,230,72,P)+tx('7',356,230,72)+tx('5',420,230,72),
+'sums-5':col(['3.40','2.75','6.15'],S,tx('1',280,46,26,P)),
+'sums-6':bg(Y)+tx('48,900',180,130,44)+tx('≈',310,132,54,P)+tx('50,000',440,130,44)+ln('M210 160Q310 230 410 160',P,7)+tx('close enough to check',300,250,30),
+'sums-7':bg(L)+r(60,150,336,70,B,OL)+r(396,150,144,70,P,OL)+tx('50,000',228,196,34,W)+tx('20,000',468,196,30,W)+tx('70,000',300,120,44)+ln('M62 138H538',I,5),
+'sums-8':nline(S,0,10,1,[],[])+ln('M520 178Q320 40 110 170',P,7)+tx('− 2,000',320,86,34,P)+ln('M110 212Q140 262 170 212',G,7)+tx('+ 1',140,286,34,G)+c(520,190,12,I)+c(110,190,12,P)+c(170,190,12,G),
+'division-1':bus(''),
+'division-2':[[bus(tx('1',260,92,56,B)),'4 hundreds shared by 3: 1 each, 1 left over'],[bus(tx('1',260,92,56,B)+tx('1',310,150,32,P)+ln('M268 214Q300 260 318 216',P,6)),'The spare hundred makes 13 tens']],
+'division-3':bg(L)+Array.from({length:12},(_,i)=>c(100+i%4*50+(i%4>1?0:0),80+(i/4|0)*60,18,B,OL)).join('')+r(66,48,218,184,'none',`rx="16" ${OL}`)+c(430,140,22,P,OL)+tx('left over',430,210,34,P)+tx('3 rows of 4',175,266,28),
+'division-4':bg(S)+ln('M170 220V110H430',I,9)+tx('4',130,196,60,P)+['1','2','5'].map((k,i)=>tx(k,230+i*76,196,60)).join('')+tx('1',270,150,28,P)+tx('0',230,92,50,'#17163b88')+tx('3',306,92,50,B)+tx('1',382,92,50,B)+tx('r 1',470,92,44,B),
+'division-5':bg(Y)+c(300,150,96,W,OL)+p('M300 150V54A96 96 0 0 1 396 150Z',P,OL)+ln('M300 54V246M204 150H396',I,5)+tx('1 shared between 4',300,284,28),
+'division-6':bg(L)+Array.from({length:4},(_,i)=>r(100+i*100,110,100,80,i?W:P,OL)+tx('0.25',150+i*100,160,30,i?I:W)).join('')+tx('4 lots of 0.25 make 1',300,250,30),
+'division-7':bg(S)+r(0,220,600,80,GY)+[110,290].map(x=>p(`M${x-70} 220v-34h26l18-32h48l20 32h28v34Z`,P,OL)+c(x-38,222,16,I)+c(x+40,222,16,I)).join('')+tx('31 full',200,120,32)+p('M400 220v-34h26l18-32h48l20 32h28v34Z',Y,OL)+c(432,222,16,I)+c(510,222,16,I)+tx('1 more for 1 person',430,120,26,P),
+'division-8':bg(Y)+[90,210].map(x=>r(x,90,96,130,W,OL)+[0,1,2,3].map(i=>c(x+28+i%2*40,125+(i/2|0)*56,14,P)).join('')).join('')+tx('31 full packs',200,262,30)+r(400,90,96,130,W,`stroke="${I}" stroke-width="5" stroke-dasharray="10 8"`)+c(428,125,14,P)+tx('1 left over',448,262,30),
+'fractions-1':bg(S)+Array.from({length:8},(_,i)=>r(60+i*60,70,60,90,W,OL)).join('')+tx('8 equal parts',300,216,36)+tx('so the bottom number is 8',300,260,28,P),
+'fractions-2':bg(L)+Array.from({length:8},(_,i)=>r(60+i*60,70,60,90,i<3?P:W,OL)).join('')+tx('3 parts filled',300,216,36)+tx('so the top number is 3',300,260,28,P),
+'fractions-3':bg(Y)+fb(30,1,2,T)+fb(120,2,4,T)+fb(210,4,8,T),
+'fractions-4':bg(S)+fb(60,1,2,P)+fb(180,4,8,P),
+'fractions-5':bg(L)+fb(30,3,4,T)+fb(120,6,8,T)+fb(210,5,8,Y),
+'fractions-6':[[bg(S)+fb(60,1,2,T)+fb(180,3,8,Y),'Different-size pieces'],[bg(S)+fb(60,4,8,T)+fb(180,3,8,Y),'Cut the half into eighths'],[bg(L)+Array.from({length:8},(_,i)=>r(130+i*52.5,120,52.5,70,i<4?T:i<7?Y:W,OL)).join('')+frt([7,8],70,155),'4 eighths and 3 eighths make 7 eighths']],
+'fractions-7':[[bg(S)+fb(60,2,3,T)+fb(180,1,6,Y),'Different-size pieces'],[bg(S)+fb(60,4,6,T)+fb(180,1,6,Y),'Cut the thirds into sixths'],[bg(L)+fb(120,3,6,T),'4 sixths take away 1 sixth is 3 sixths']],
+'fractions-8':pv(['ones','','tenths','hundredths','thousandths'].map((x,i)=>['1s','','10ths','100ths','1,000ths'][i]),[...'0.001'],[4],Y),
+'fractions-9':pv(['1s','','10ths','100ths','1,000ths'],[...'0.375'],[2,3,4],L),
+'length-1':bg(S)+r(100,90,400,130,Y,OL)+Array.from({length:11},(_,i)=>ln(`M${100+i*40} 92v${i%10?36:64}`,I,5)).join('')+tx('1 cm = 10 mm',300,268,36),
+'length-2':bg(L)+r(40,120,520,60,Y,OL)+Array.from({length:21},(_,i)=>ln(`M${40+i*26} 122v${i%10?16:34}`,I,3)).join('')+tx('1 m = 100 cm',300,240,38)+tx('about as long as a guitar',300,84,28),
+'length-3':bg(S)+p('M0 220H600V300H0Z',L)+ln('M40 236H560',I,14)+ln('M40 236H560',W,3,'stroke-dasharray="18 16"')+tx('1 km = 1,000 m',300,120,44)+tx('a walk of about 12 minutes',300,176,28),
+'length-4':[[pv(['1,000s','100s','10s','1s','','10ths'],['','','','2','.','5'],[3,5]),'2.5 km'],[pv(['1,000s','100s','10s','1s'],[...'2500'],[0,1],L),'× 1,000: the digits move 3 places left']],
+'length-5':[[pv(['100s','10s','1s','','10ths'],['3','4','0','',''].slice(0,3),[0,1]),'340 cm'],[pv(['1s','','10ths'],['3','.','4'],[0,2],L),'÷ 100: the digits move 2 places right']],
+'length-6':rul(ln('M40 100H141.6M40 84V116M141.6 84V116',P,8)+tx('1 inch',92,72,32,P)),
+'length-7':rul([0,1,2,3].map(i=>r(40+i*101.6,84,101.6,44,i%2?K:P,OL)+tx(i+1,90+i*101.6,116,28,W)).join('')+tx('4 inches',246,62,32,P),L),
+'length-8':bg(S)+r(50,110,413,70,K,OL)+r(463,110,87,70,W,`stroke="${I}" stroke-width="5" stroke-dasharray="9 8"`)+tx('165 cm left',256,156,34)+tx('35 cm',506,216,26)+tx('200 cm',300,70,32)+ln('M52 88H548',I,5),
+'angles-9':bg(S)+p('M140 240A160 160 0 0 1 460 240Z',W,OL)+Array.from({length:19},(_,i)=>{const u=i*Math.PI/18;return ln(`M${300+156*Math.cos(u)} ${240-156*Math.sin(u)}L${300+(i%9?138:122)*Math.cos(u)} ${240-(i%9?138:122)*Math.sin(u)}`,I,4)}).join('')+ln('M300 240H520M300 240L420 32',P,9)+c(300,240,9,I)+tx('60°',366,212,32,P),
+'angles-10':bg(L)+c(300,150,104,W,OL)+[['N',300,82],['E',378,162],['S',300,240],['W',222,162]].map(a=>tx(a[0],a[1],a[2],34,a[0]==='E'?P:I)).join('')+ln('M300 150V96',GY,10)+ln('M300 150H352',P,10)+ln('M322 24A128 128 0 0 1 424 118',P,7)+p('M430 136L406 112 442 106Z',P),
+'angles-11':bg(Y)+p('M300 150H410A110 110 0 0 0 245 54.7Z',T,OL)+p('M300 150L245 54.7A110 110 0 0 0 245 245.3Z',K,OL)+p('M300 150L245 245.3A110 110 0 0 0 410 150Z',S,OL)+tx('120°',345,104,28)+tx('120°',240,160,28)+tx('120°',345,214,28)+tx('= 360°',500,160,36)
 }})();

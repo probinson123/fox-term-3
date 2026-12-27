@@ -35,7 +35,7 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(
 const $=i=>document.getElementById(i);
 let A,el,state,deck=null,queue=[],flip=false,last=null,shown=0,back='';
 const C=()=>{const s=state();return s.cards||(s.cards={})},isDone=c=>(C()[c.id]||0)>=NEED,nDone=d=>d.cards.filter(isDone).length;
-const lines=t=>t.split('\n').map(l=>/^\(/.test(l)?`<small>${A.esc(l.slice(1,-1))}</small>`:`<div>${A.esc(l)}</div>`).join('');
+const lines=t=>t.split('\n').map(l=>/^\(/.test(l)?`<small>${FX.html(A.esc(l.slice(1,-1)))}</small>`:`<div>${FX.html(A.esc(l))}</div>`).join('');
 
 /* sound: reading aloud, words in parts, drums */
 let run=0,ac=null;
@@ -60,7 +60,7 @@ function go(x){on=x;clearInterval(tm);const g=$('fcs').firstChild;if(Array.isArr
 
 function home(){const n=nDone(ALL);
  el.innerHTML=`<div class="wrap sec fc" style="max-width:800px"><h1>Flash cards</h1><p style="margin:.7rem 0 1.2rem">Read the question and say your answer. Then turn the card over. Get a card right twice in a row and it moves to your done pile.</p><ol class="stops">${[ALL,...DK].map((d,i)=>{const k=d.cards.length,m=nDone(d),x=i%2?50:14,D=`M32 ${i?-2:25}C32 25 ${x} 28 ${x} 50S32 75 32 ${i===DK.length?60:102}`,v='fill="none" vector-effect="non-scaling-stroke"';
-  return `<li class="stop"><svg viewBox="0 0 64 100" preserveAspectRatio="none" aria-hidden="true"><path d="${D}" ${v} stroke="#17163b" stroke-width="22" stroke-dasharray="5 9"/><path d="${D}" ${v} stroke="#fffaf0" stroke-width="13"/><path d="${D}" ${v} stroke="#2430d8" stroke-width="7"/></svg><a href="#cards-${d.id}">${A.cover(d.id==='railway'?'':d.t)}<b>${d.name}</b><i>${m===k?'All done ✓':`${m} of ${k} done`}</i><span><u style="width:${100*m/k}%"></u></span></a></li>`}).join('')}</ol>
+  return `<li class="stop"><svg viewBox="0 0 64 100" preserveAspectRatio="none" aria-hidden="true"><path d="${D}" ${v} stroke="#17163b" stroke-width="22" stroke-dasharray="5 9"/><path d="${D}" ${v} stroke="#fffaf0" stroke-width="13"/><path d="${D}" ${v} stroke="#2430d8" stroke-width="7"/></svg><a href="#cards-${d.id}">${A.cover(d.id==='railway'?'':d.u||d.t)}<b>${d.name}</b><i>${m===k?'All done ✓':`${m} of ${k} done`}</i><span><u style="width:${100*m/k}%"></u></span></a></li>`}).join('')}</ol>
  <div class="row" style="margin-top:20px"><a class="btn b line" href="#cards-done">See my done pile</a>${n?'<button class="b line" id="fcwipe">Put every card back</button>':''}</div></div>`}
 
 function start(d){deck=d;last=null;flip=false;queue=shuffle(d.cards.filter(c=>!isDone(c)));draw('')}
@@ -84,7 +84,7 @@ function mark(k){const c=queue[0],s=C();if(!c||(k!=='now'&&(!flip||Date.now()-sh
  else{s[c.id]=k==='now'?NEED:(s[c.id]||0)+1;if(isDone(c))m='Moved to your done pile.';else{queue.push(c);m='Good! One more time and it is done.'}}
  A.save();draw(m);focusOn(queue[0]?'fcshow':'fcagain');scrollTo(0,0)}
 function pile(){const ds=(back&&back!==ALL?[back]:DK).filter(nDone);
- el.innerHTML=`<div class="wrap sec fcp" style="max-width:800px"><p><a href="#cards${back?'-'+back.id:''}">‹ Back</a></p><h1 style="margin:.6rem 0">Done pile</h1><p>${ds.length?'Put a card back if you want to practise it again.':'There are no cards here yet. Get a card right twice in a row to move it here.'}</p>${ds.map(d=>`<h2 style="font-size:1.1rem;margin:24px 0 10px">${d.name}</h2><ol class="list">${d.cards.filter(isDone).map(c=>`<li><span>${A.esc(c.q)}</span><button data-put="${c.id}" aria-label="Put back: ${A.esc(c.q)}">Put back</button></li>`).join('')}</ol>`).join('')}</div>`}
+ el.innerHTML=`<div class="wrap sec fcp" style="max-width:800px"><p><a href="#cards${back?'-'+back.id:''}">‹ Back</a></p><h1 style="margin:.6rem 0">Done pile</h1><p>${ds.length?'Put a card back if you want to practise it again.':'There are no cards here yet. Get a card right twice in a row to move it here.'}</p>${ds.map(d=>`<h2 style="font-size:1.1rem;margin:24px 0 10px">${d.name}</h2><ol class="list">${d.cards.filter(isDone).map(c=>`<li><span>${FX.html(A.esc(c.q))}</span><button data-put="${c.id}" aria-label="Put back: ${A.esc(c.q)}">Put back</button></li>`).join('')}</ol>`).join('')}</div>`}
 const act={fcshow:turn,fcyes:()=>mark('yes'),fcno:()=>mark('no'),fcnow:()=>mark('now'),fcr:read,fcw:word,fcb:drums,fcplay:()=>go(!on),fcstep:()=>{at=(at+1)%pic.length;frame()},
  fcundo(){if(!last)return;queue=last.q;const s=C();last.was===undefined?delete s[last.id]:s[last.id]=last.was;last=null;flip=false;A.save();draw('Undone. Here is that card again.')},
  fcagain(){const s=C();deck.cards.forEach(c=>delete s[c.id]);A.save();start(deck)},
@@ -92,6 +92,6 @@ const act={fcshow:turn,fcyes:()=>mark('yes'),fcno:()=>mark('no'),fcnow:()=>mark(
 let view='';
 function click(e){if(!view)return;const b=e.target.closest('button');if(b?.dataset.put){delete C()[b.dataset.put];A.save();return pile()}if(b)return act[b.id]?.();if(e.target.closest('#fc'))turn()}
 addEventListener('keydown',e=>{if(view!=='deck'||e.repeat||!e.target.closest)return;const btn=e.target.closest('button,a,input');if(e.key===' '&&!btn){e.preventDefault();turn()}else if(e.target.type!=='range'&&e.key==='ArrowLeft')mark('no');else if(e.target.type!=='range'&&e.key==='ArrowRight')mark('yes')});
-return{quiet,use:f=>{state=f},n:ALL.cards.length,of:t=>DK.filter(d=>d.t===t),nDone,
+return{quiet,use:f=>{state=f},n:ALL.cards.length,of:t=>DK.filter(d=>d.t===t||d.u===t),nDone,
  close(){view='';clearInterval(tm)},
  open(e,v,tools){if(!el)e.addEventListener('click',click);el=e;A=tools;const d=v==='all'?ALL:DK.find(x=>x.id===v);view=d?'deck':v==='done'?'pile':'list';if(d){back=d;start(d)}else if(v==='done')pile();else{back='';home()}}}})();
