@@ -1,6 +1,8 @@
 /* Everything the app teaches. To add a video to a subject, put the file beside this one and set video:'videos/name.mp4'. */
 /* lessons: short narrated videos, [file in videos/lessons (with a .jpg beside it), title, length] */
 /* quiz rows: question, right answer, two wrong answers, why */
+/* which term this app is, for the title and the menu in terms.js */
+window.HERE={year:5,term:3};
 window.TOPICS=[
 {id:'history',lessons:[["02-how-kingham-changed", "How Kingham changed", "1:45"], ["03-the-railway", "How the railway changed Kingham", "1:39"]],name:'History',big:'How Kingham changed',c:'#ff8a1f',songs:[1,2],video:'',
  learn:[['A very old name','“Ham” is an old word for home. Kingham means the home of Cæga and his people.'],['In the Domesday Book','In 1086 the king had a list made of who lived where. Kingham had at least 33 homes and a watermill.'],['The fields split up','For hundreds of years, farmers shared huge open fields. In 1850 the land was divided. That is called enclosure.'],['The railway','Trains first ran past in 1853. The station opened in 1855. Milk could reach London, and people got new jobs.'],['How do we know?','Historians use sources. Old photos, maps, letters and people’s memories are all sources.']],

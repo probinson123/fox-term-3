@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">
 <link rel="icon" href="favicon.svg">
-<title>Fox’s Term 3</title>
+<title>Fox’s Year 5, Term 3</title>
+<script>fetch('version.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!=='8dcb425aca'&&sessionStorage.getItem(location.pathname+'v')!==v){sessionStorage.setItem(location.pathname+'v',v);location.reload()}}).catch(()=>{})</script>
 <meta name="claude:search" content="A learning app for Year 5 with nine dance-pop songs, seventeen games and quick quizzes. Explore history, science, maths, English, French, computing, citizenship, art and music like albums on a music app. Songs play while you browse, with lyrics and moving sound bars. Bold cover art, large text and read-aloud buttons. Also: revision app, educational music player.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -35,6 +36,8 @@ a{color:inherit}.wrap{max-width:1180px;margin:auto;padding-inline:max(16px,3vw)}
 .tile{display:block;text-decoration:none;background:var(--deep);border-radius:20px;overflow:hidden}.tile .cv{border-radius:0}.tile div{padding:14px 16px 16px}.tile p{font-size:.92rem;line-height:1.4}.tile:hover{background:#0f1478}
 .cv{display:block;width:100%;height:auto;aspect-ratio:1;background:#0003}
 .pips{display:flex;gap:5px;margin-top:10px;padding:0!important}.pips i{flex:1;height:9px;border-radius:9px;background:#ffffff40;max-width:44px}.pips i.on{background:var(--sun)}
+/* years and terms */
+.yr{margin:20px 0 10px}.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}.terms>*{display:grid;align-content:center;gap:2px;min-height:96px;padding:12px 18px;border-radius:18px;border:3px dashed #ffffff80;text-decoration:none}.terms b{font-size:1.25rem}.terms a{border:0;background:var(--pink);color:var(--ink)}.terms a.on{background:var(--sun)}
 /* lists */
 .list{display:grid;gap:8px;list-style:none;padding:0}.list li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--deep);border-radius:16px;padding:8px 14px 8px 8px}.list .cv{border-radius:10px}.list a{text-decoration:none}.list small{display:block;font-size:.88rem}.list li.on{background:var(--sun);color:var(--ink)}
 .pp{width:52px;height:52px;border-radius:50%;background:var(--sun);display:grid;place-items:center;color:var(--ink);padding:0;flex:none}li.on .pp{background:var(--ink);color:#fff}.pp svg{width:22px;height:22px;fill:currentColor}
@@ -60,13 +63,13 @@ iframe{display:block;width:100%;border:0;min-height:480px;background:var(--paper
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}.g2 svg{display:block;width:100%;border:3px solid var(--ink);border-radius:18px;background:#fff}.box{border:3px solid var(--ink);border-radius:18px;background:#fff;padding:16px 18px}.box p{margin:.4rem 0 .8rem}.box .say,.box .b{margin:0 8px 8px 0}.big{font:800 2rem Unbounded,Lexend,sans-serif}#ang{width:100%;height:48px;accent-color:var(--hot);margin:0}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.steps button{border:3px solid var(--ink);text-align:center;font-weight:800;padding:.4rem .1rem;opacity:1}.steps button.now{background:var(--sun)}.mem{display:flex;flex-wrap:wrap;gap:6px;margin:.5rem 0}.mem span{border:3px solid var(--ink);border-radius:10px;padding:.2rem .6rem;font-weight:800}.mem .at{background:var(--sun)}.mem .ok{background:#cfeeda}
 details{border-radius:16px;background:var(--deep);padding:10px 18px}summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600}details p,details li{font-size:.94rem;margin:.5rem 0;max-width:70ch}
-@media(max-width:760px){.hero .wrap,.song,.g2{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tile div{padding:10px 12px 12px}.song .side{position:static}.fan{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.fan .cv{box-shadow:3px 3px 0 #17163b;border-radius:8px}.fan .cv:nth-child(n+6){display:none}.bar nav a{padding:.5rem .6rem;font-size:.92rem}.bar nav{gap:0}.bar button{width:44px;min-height:44px}}
+@media(max-width:760px){.bar nav .wide{display:none}.hero .wrap,.song,.g2{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tile div{padding:10px 12px 12px}.song .side{position:static}.fan{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.fan .cv{box-shadow:3px 3px 0 #17163b;border-radius:8px}.fan .cv:nth-child(n+6){display:none}.bar nav a{padding:.5rem .6rem;font-size:.92rem}.bar nav{gap:0}.bar button{width:44px;min-height:44px}}
 @media(max-width:400px){.bar nav a{padding:.5rem .45rem;font-size:14.5px;letter-spacing:0}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style></head><body>
-<div class="bar"><div class="wrap"><nav aria-label="Main"><a href="#home">Home</a><a href="#songs">Songs</a><a href="#games">Games</a><a href="#progress">Progress</a></nav><button id="big" aria-pressed="false" aria-label="Bigger text">A+</button><button id="paper" aria-label="Change reading colour"><i></i></button></div></div>
+<div class="bar"><div class="wrap"><nav aria-label="Main"><a href="#home">Home</a><a href="#songs">Songs</a><a href="#games">Games</a><a href="#progress">Progress</a><a href="#terms" class="wide">Terms</a></nav><button id="big" aria-pressed="false" aria-label="Bigger text">A+</button><button id="paper" aria-label="Change reading colour"><i></i></button></div></div>
 <main id="m"></main>
 <div id="pl"><div class="wrap"><span id="pc"></span><a id="pt" href="#songs"></a><div class="k"><button id="prev" aria-label="Last song"><svg viewBox="0 0 24 24"><path d="M4 3h4v18H4zM21 3v18L9 12z"/></svg></button><button id="pp" class="pp" aria-label="Play"></button><button id="next" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M16 3h4v18h-4zM3 3v18l12-9z"/></svg></button></div><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Move through the song"></div></div>
 <audio id="au" preload="none"></audio>
-<script src="songs.js"></script><script src="topics.js"></script><script src="app.js"></script>
+<script src="songs.js?v=8dcb425aca"></script><script src="terms.js?v=8dcb425aca"></script><script src="topics.js?v=8dcb425aca"></script><script src="app.js?v=8dcb425aca"></script>
 </body></html>
