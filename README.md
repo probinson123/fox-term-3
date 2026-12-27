@@ -10,7 +10,7 @@ It is a plain website with no build step. Open `index.html` through any web serv
 - `songs.js`: lyrics and beat data
 - `carddata.js`, `cardpics.js`, `cards.js`: flash card text, pictures and how the cards work
 - `play/`: the bigger games
-- `songs/`, `videos/`: sound and video
+- `videos/`: lessons and music videos (songs play the sound of their videos)
 
 "Read to me" uses the voice built into the browser or device. Progress is saved in the browser only, so it does not follow you between devices.
 
