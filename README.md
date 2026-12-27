@@ -1,6 +1,6 @@
 # Fox’s Year 5, Term 3
 
-A learning app for Year 5: nine songs with lyrics, music videos, short lessons, games and quizzes.
+A learning app for Year 5: 19 songs with lyrics, music videos, short lessons, games and quizzes.
 
 It is a plain website with no build step. Open `index.html` through any web server, or host the folder with GitHub Pages.
 
