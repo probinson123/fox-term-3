@@ -4,7 +4,7 @@ Some school and parental filters (macOS Screen Time, for example) allow only the
 that was approved and hold back everything it loads. So the main page carries its own
 code and fonts, and says what is wrong if something still can't load.
 """
-import base64, glob, hashlib, re
+import base64, glob, hashlib, re, subprocess
 
 def read(path):
     with open(path, encoding='utf8') as f:
@@ -22,6 +22,13 @@ def swap(text, old, new):
     assert text.count(old) == 1, (old[:60], text.count(old))
     return text.replace(old, new)
 
+def old(code):
+    """Rewrite newer JavaScript so that older browsers can run it."""
+    out = subprocess.run(['npx', '--yes', 'esbuild@0.25.0', '--loader=js', '--target=safari11', '--charset=utf8'],
+                         input=code, capture_output=True, text=True, check=True).stdout
+    assert '</script' not in out.lower()
+    return out
+
 GOOGLE = re.compile(r'<link href="https://fonts\.googleapis\.com/[^>]*>')
 FACE = "@font-face{font-family:%s;font-weight:%s;font-display:swap;src:url(%s) format('woff2')}"
 
@@ -32,7 +39,9 @@ write('version.txt', version + '\n')
 for path in glob.glob('play/*.html'):
     page = read(path)
     face = '<style>' + FACE % ('Lexend', '100 900', '../fonts/lexend.woff2') + '</style>'
-    write(path, GOOGLE.sub(lambda m: face, page))
+    page, n = re.subn(r'<script>(.*?)</script>', lambda m: '<script>\n' + old(m.group(1)) + '</script>', page, flags=re.S)
+    assert n == 1, (path, n)
+    write(path, GOOGLE.sub(lambda m: face + '<script>\n' + read('compat.js') + '</script>', page))
 
 # Written in plain old JavaScript so that it runs even where the app itself can't.
 GUARD = '''<script>
@@ -60,12 +69,10 @@ page = GOOGLE.sub('', page)
 faces = FACE % ('Lexend', '100 900', font('fonts/lexend.woff2')) + FACE % ('Unbounded', '800', font('fonts/unbounded-800.woff2'))
 page = swap(page, '</style></head>', '</style><style>' + faces + '</style></head>')
 page = swap(page, '<title>', '<link rel="icon" href="favicon.svg">\n<title>')
-page = swap(page, '<main id="m"></main>', '<main id="m"><p id="boot" style="padding:24px;text-align:center">Loading…</p></main>\n<noscript><p style="padding:24px;text-align:center">This site needs JavaScript, which is turned off in this browser.</p></noscript>\n' + GUARD)
+page = swap(page, '<main id="m"></main>', '<main id="m"><p id="boot" style="padding:24px;text-align:center">Loading…</p></main>\n<noscript><p style="padding:24px;text-align:center">This site needs JavaScript, which is turned off in this browser.</p></noscript>\n' + GUARD + '<script>\n' + read('compat.js') + '</script>')
 
 def inline(m):
-    code = read(m.group(1))
-    assert '</script' not in code.lower(), m.group(1)
-    return '<script>/* ' + m.group(1) + ' */\n' + code + '\n</script>'
+    return '<script>/* ' + m.group(1) + ' */\n' + old(read(m.group(1))) + '</script>'
 
 page, n = re.subn(r'<script src="([a-z]+\.js)"></script>', inline, page)
 assert n >= 7 and '<script src' not in page and 'fonts.googleapis' not in page

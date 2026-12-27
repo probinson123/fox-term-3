@@ -3,7 +3,25 @@
 <title>Term 3 workshop</title>
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<style>@font-face{font-family:Lexend;font-weight:100 900;font-display:swap;src:url(../fonts/lexend.woff2) format('woff2')}</style>
+<style>@font-face{font-family:Lexend;font-weight:100 900;font-display:swap;src:url(../fonts/lexend.woff2) format('woff2')}</style><script>
+/* Fills in what older browsers lack (Safari 11 to 14). Loaded before the app by build-page.py. */
+(function(){
+function add(o,k,f){if(!o[k])Object.defineProperty(o,k,{value:f,writable:true,configurable:true})}
+add(String.prototype,'replaceAll',function(a,b){if(a instanceof RegExp)return this.replace(a,b);return this.split(a).join(typeof b==='function'?b(a):b)});
+add(Array.prototype,'flat',function(){return Array.prototype.concat.apply([],this)});
+add(Array.prototype,'flatMap',function(f,t){return Array.prototype.concat.apply([],this.map(f,t))});
+add(Array.prototype,'at',function(i){return this[i<0?this.length+i:i]});
+add(Object,'fromEntries',function(e){var o={};Array.from(e).forEach(function(x){o[x[0]]=x[1]});return o});
+add(Element.prototype,'toggleAttribute',function(n,on){var has=this.hasAttribute(n);if(on===undefined)on=!has;if(on){if(!has)this.setAttribute(n,'')}else this.removeAttribute(n);return !!on});
+if(!window.AudioContext&&window.webkitAudioContext)window.AudioContext=window.webkitAudioContext;
+if(!window.ResizeObserver)window.ResizeObserver=function(cb){var els=[],was=[];
+ setInterval(function(){for(var i=0,hit=0;i<els.length;i++){var s=els[i].offsetWidth+'x'+els[i].offsetHeight;if(s!==was[i]){was[i]=s;hit=1}}if(hit)cb(els.map(function(e){return{target:e,contentRect:e.getBoundingClientRect()}}))},300);
+ this.observe=function(e){els.push(e)};this.unobserve=this.disconnect=function(){els=[];was=[]}};
+/* old Safari ignores "gap" in flex rows, so the page falls back to margins (see build-page.py) */
+var d=document.createElement('div'),c;d.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute';d.appendChild(document.createElement('i'));d.appendChild(document.createElement('i'));
+document.documentElement.appendChild(d);c=d.scrollHeight===1;document.documentElement.removeChild(d);if(!c)document.documentElement.className+=' nogap';
+})();
+</script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#dceefa,#18203a);--card:light-dark(#fffaf0,#25305a);--ink:light-dark(#1c2748,#fbeecb);--honey:light-dark(#7cc4ea,#3a4677);--red:#c22f23;--line:light-dark(#1c2748,#c9b98a);--soft:light-dark(#4a5270,#d5cba9);--ppl:light-dark(#c22f23,#ff9a80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -91,142 +109,579 @@ html,body{background:var(--bg)}header,details{display:none!important}main sectio
 <details><summary>For grown-ups</summary><p>These match five Term 3 subjects on the school’s Year 5 plan: computing (Mars Rover 2), music (South and West Africa, drums), French (Shopping in France), art (architecture) and English (poetry, including the cinquain). The plan uses Kapow units for most of these. The topics here follow the public unit summaries, not the full lessons.</p><ul><li>The drum patterns were made up for this page. They are not traditional pieces.</li><li>This cinquain counts syllables: 2, 4, 6, 8, 2. Some classes count words instead, so check which one the class uses.</li><li>The computing words come from a <a href="https://files.schudio.com/oakington-c-of-e-primary-school/files/documents/Year-5-Computing-Knowledge-Organisers.243881375.pdf">Year 5 computing sheet</a>.</li></ul><button id="reset">Start everything again</button></details>
 </main>
 <script>
+var __defProp = Object.defineProperty;
+var __defProps = Object.defineProperties;
+var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
+var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __propIsEnum = Object.prototype.propertyIsEnumerable;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __spreadValues = (a, b) => {
+  for (var prop in b || (b = {}))
+    if (__hasOwnProp.call(b, prop))
+      __defNormalProp(a, prop, b[prop]);
+  if (__getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(b)) {
+      if (__propIsEnum.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    }
+  return a;
+};
+var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 {
-const $=i=>document.getElementById(i),K='term-3-workshop-1',START=()=>({px:Array(144).fill('240,180,135'),col:'210,90,45',did:0,dr:['001001001011','100100100100','100000100000'].map(l=>[...l].map(Number)),ms:220,drd:0,s:0,a:[0,0,0,0],ad:{},bi:0,cl:0,nu:0,ln:['','','','',''],bt:[0,0,0,0,0]});
-let S={...START(),big:0,tint:'',view:'mars'},onLeave=()=>{};
-try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
-const tell=m=>parent.postMessage({app:"mix",...m},"*");
-try{const p=JSON.parse(name||"null");if(p?.big!=null)Object.assign(S,p)}catch(e){}
-const save=()=>{tell({t:"state",k:K,s:S});try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
-
-/* ---- read aloud ---- */
-let T=null,on=null;
-const quiet=()=>{if(on)tell({t:'quiet'});on?.classList.remove('on');on=null};
-addEventListener('message',e=>{if(e.source===parent&&e.data?.t==='said'){on?.classList.remove('on');on=null}});
-function say(b){const was=on===b;quiet();if(was)return;on=b;b.classList.add('on');tell({t:'say',text:b.dataset.say,lang:b.dataset.lang||'en'})}
-const esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-const sayB=(t,l='en')=>true?`<button class="say" data-lang="${l}" data-say="${esc(t)}">${l==='fr'?'Listen in French':'Read to me'}</button>`:'';
-document.addEventListener('click',e=>{const b=e.target.closest('.say');if(b)say(b)});
-
-/* ---- drawing kit ---- */
-const R=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${o}/>`;
-const P=(d,f,o='')=>`<path d="${d}" fill="${f}" ${o}/>`;
-const C=(x,y,r,f,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`;
-const at=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})">${c}</g>`;
-const tx=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="24" font-weight="800" fill="#1c2748">${t}</text>`;
-/* a tap-the-answer quiz: key in S, panel id, questions, closing line, next tab */
-const quizzes=[];
-function quiz(k,id,Z,end,next,label){let h='';const d=()=>{const n=S[k];$(id).innerHTML=n<Z.length?`${h?`<p class="word" style="margin:0 0 .8rem">${h}</p>`:''}<h3>${Z[n][0]}</h3>${sayB(h+' '+Z[n][0]+' '+Z[n][1].join(', or ')+'?')}<div class="sides">${Z[n][1].map((a,i)=>`<button data-z="${i}">${a}</button>`).join('')}</div>`:`<h3>${h} ${end}</h3>${sayB(h+' '+end)}<button class="go" data-re="${k}">Play again</button><button class="go" data-go="${next}">${label}</button>`};
- quizzes.push(d);$(id).addEventListener('click',e=>{const z=e.target.dataset.z;if(z){quiet();const c=Z[S[k]];if(+z===c[2]){h='Yes! '+c[3];S[k]++}else h='Not that one. Have another go.';save();d();tabs()}else if(e.target.dataset.re)h=''})}
-function jobsOn(a){$('jobs').innerHTML=a.map((j,i)=>`<label><input type="checkbox" id="job${i}" ${S.jobs[i]?'checked':''}><span>${j}</span></label>`).join('');$('jobs').onchange=e=>{S.jobs[e.target.id.slice(3)]=e.target.checked;save();tabs()}}
-
-/* ---- pixels ---- */
-const G=12,RV='............|............|........bb..|........wb..|........g...|..ggggggg...|.gbbgwwgbg..|.ggggggggg..|..g..g..g...|.kk.kk.kk...|okkokkokkooo|oooooooooooo',PC={b:'30,45,75',w:'240,240,240',g:'150,150,165',k:'30,30,30',o:'210,90,45','.':'240,180,135'};
-let hist=[],dragging=0;
-const names=(r,g,b)=>{const h=x=>x>200,l=x=>x<60;return l(r)&&l(g)&&l(b)?'Black: no light':h(r)&&h(g)&&h(b)?'White: all the light':h(r)&&h(g)&&l(b)?'Yellow: red and green light':h(r)&&l(g)&&h(b)?'Pink: red and blue light':l(r)&&h(g)&&h(b)?'Light blue: green and blue light':h(r)&&l(g)&&l(b)?'Red':l(r)&&h(g)&&l(b)?'Green':l(r)&&l(g)&&h(b)?'Blue':'Your colour'};
-function far(){const c=$('far').getContext('2d');S.px.forEach((p,i)=>{c.fillStyle=`rgb(${p})`;c.fillRect(i%G,i/G|0,1,1)})}
-function px(){$('px').innerHTML=S.px.map((p,i)=>`<button data-p="${i}" style="background:rgb(${p})" aria-label="Row ${(i/G|0)+1}, column ${i%G+1}"></button>`).join('');far()}
-function col(){const c=S.col.split(',');['cr','cg','cb'].forEach((k,i)=>$(k).value=c[i]);$('sw').style.background=`rgb(${S.col})`;$('cn').textContent=names(...c.map(Number))}
-const paint=b=>{const i=+b.dataset.p;if(S.px[i]===S.col)return;S.px[i]=S.col;b.style.background=`rgb(${S.col})`;S.did=1;far()};
-const snap=()=>{hist.push([...S.px]);if(hist.length>40)hist.shift()};
-$('px').onpointerdown=e=>{const b=e.target.closest('[data-p]');if(b&&e.pointerType==='mouse'){snap();paint(b);dragging=1}};
-$('px').onpointerover=e=>{const b=e.target.closest('[data-p]');if(dragging&&b)paint(b)};
-addEventListener('pointerup',()=>{if(dragging||S.did){dragging=0;save();tabs()}});
-$('px').onclick=e=>{const b=e.target.closest('[data-p]');if(b&&S.px[+b.dataset.p]!==S.col){snap();paint(b);save();tabs()}};
-['cr','cg','cb'].forEach(k=>$(k).oninput=()=>{S.col=[$('cr').value,$('cg').value,$('cb').value].join();col();save()});
-$('pal').innerHTML=['255,0,0','255,255,0','0,150,0','0,90,255','210,90,45','255,255,255','0,0,0'].map(c=>`<button data-c="${c}" style="background:rgb(${c});width:48px" aria-label="${names(...c.split(',').map(Number)).split(':')[0].replace('Your colour',c==='210,90,45'?'Mars orange':c[2]==='5'||c[2]==='1'?'Dark green':'Blue')}"></button>`).join('');
-$('pal').onclick=e=>{const c=e.target.dataset.c;if(c){S.col=c;col();save()}};
-const setPx=a=>{snap();S.px=a;save();px()};
-$('rover').onclick=()=>{S.did=1;setPx(RV.split('|').join('').split('').map(c=>PC[c]));tabs()};$('clr').onclick=()=>setPx(Array(G*G).fill('240,180,135'));$('undo').onclick=()=>{if(hist.length){S.px=hist.pop();save();px()}};
-
-/* ---- binary and compression ---- */
-const BT=[3,6,9,12,21],LV=[16,8,4,2,1];let lamp=[0,0,0,0,0];
-function binary(){const n=S.bi,t=BT[n],sum=LV.reduce((a,v,i)=>a+v*lamp[i],0);
- if(n>=BT.length){const e='You can count in binary, just like a computer on Mars.';$('bin').innerHTML=`<h3>${e}</h3>${sayB(e)}<button class="go" data-re="bi">Play again</button>`;return}
- const ok=sum===t;$('bin').innerHTML=`<h3>Make the number ${t}</h3><div class="lamps">${LV.map((v,i)=>`<button data-b="${i}" aria-pressed="${!!lamp[i]}" aria-label="Lamp worth ${v}"><b>${v}</b><span>${lamp[i]}</span></button>`).join('')}</div><p class="word">${ok?`Yes! ${t} is ${lamp.join('')} in binary.`:`Your lamps add up to ${sum}.`}</p>${sayB(ok?`Yes! You made ${t}.`:`Make the number ${t}. The lamps are worth 16, 8, 4, 2 and 1.`)}${ok?'<button class="go" id="bnx">Next number</button>':''}`}
-$('bin').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(b){const i=+b.dataset.b;lamp[i]^=1;binary();$('bin').querySelector(`[data-b="${i}"]`).focus()}else if(e.target.id==='bnx'){quiet();lamp=[0,0,0,0,0];S.bi++;save();binary()}});
-$('zip').innerHTML=`<h3>Before</h3><div class="strip">${'ooooooggbbbb'.split('').map(c=>`<i class="${c}"></i>`).join('')}</div><p>Orange, orange, orange, orange, orange, orange, grey, grey, blue, blue, blue, blue.</p><h3 style="margin-top:.8rem">After</h3><p class="word">6 orange, 2 grey, 4 blue.</p><p>It is the same picture, but the message is much shorter.</p><span class="sl" data-t="Before: orange, orange, orange, orange, orange, orange, grey, grey, blue, blue, blue, blue. After: 6 orange, 2 grey, 4 blue. It is the same picture, but the message is much shorter."></span>`;
-
-/* ---- drums ---- */
-const DR=[['High djembe',420,.09],['Low djembe',150,.2],['Dundun',75,.4]],ST=12;let ac=null,tick=0,timer=0;
-function hit(i){const [,f,d]=DR[i],t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(f*1.7,t);o.frequency.exponentialRampToValueAtTime(f,t+.04);g.gain.setValueAtTime(.7,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
-function beat(){$('beat').innerHTML=DR.map((d,i)=>`<div class="lane"><b>${d[0]}</b><div>${Array.from({length:ST},(_,j)=>`<button data-l="${i}" data-j="${j}" aria-pressed="${!!S.dr[i][j]}" aria-label="${d[0]} beat ${j+1}"></button>`).join('')}</div></div>`).join('')}
-const halt=()=>{clearInterval(timer);timer=0;$('play').textContent='Play';document.querySelectorAll('.now').forEach(x=>x.classList.remove('now'))};
-const step=()=>{const j=tick++%ST;document.querySelectorAll('#beat [data-j]').forEach(b=>b.classList.toggle('now',+b.dataset.j===j));S.dr.forEach((l,i)=>l[j]&&hit(i))};
-const run=()=>{clearInterval(timer);timer=setInterval(step,S.ms)};
-$('play').onclick=()=>{if(timer)return halt();stopCall();try{tell({t:'hush'}),ac=ac||new AudioContext();ac.resume()}catch(e){return}tick=0;S.drd=1;save();tabs();step();run();$('play').textContent='Stop'};
-$('slow').onclick=()=>{S.ms=Math.min(420,S.ms+40);save();if(timer)run()};$('fast').onclick=()=>{S.ms=Math.max(120,S.ms-40);save();if(timer)run()};
-$('beat').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;const i=+b.dataset.l,j=+b.dataset.j;S.dr[i][j]=S.dr[i][j]?0:1;b.setAttribute('aria-pressed',!!S.dr[i][j]);save();if(S.dr[i][j]&&!timer)try{tell({t:'hush'}),ac=ac||new AudioContext();ac.resume();hit(i)}catch(x){}};
-const pat=a=>()=>{S.dr=a.map(l=>[...l].map(Number));save();beat()};
-$('b1').onclick=pat(['001001001011','100100100100','100000100000']);$('b2').onclick=pat(['100010001000','100100100100','000000000000']);$('b0').onclick=pat(Array(3).fill('0'.repeat(12)));
-const CL=['10001000','10101010','10010010','10110100'];let resp=Array(8).fill(0),ct=0,cs='';
-const wake=()=>{tell({t:'hush'}),ac=ac||new AudioContext();ac.resume()};
-function call(){const n=S.cl;if(n>=CL.length){const e='You copied every call! Now try it for real. Ask someone to clap a beat, then clap it back.';$('call').innerHTML=`<h3>${e}</h3>${sayB(e)}<button class="go" data-re="cl">Play again</button>`;return}
- $('call').innerHTML=`<h3>${cs||`Call ${n+1} of ${CL.length}`}</h3><button class="go" id="lis">Play the call</button><div class="eight">${resp.map((v,i)=>`<button data-h="${i}" aria-pressed="${!!v}" aria-label="Beat ${i+1}">${i+1}</button>`).join('')}</div><div class="chips"><button id="mine">Play mine</button><button id="chk">Check it</button></div>`}
-const stopCall=()=>{clearInterval(ct);ct=0;document.querySelectorAll('.eight .now').forEach(x=>x.classList.remove('now'))};
-function playRow(a){halt();stopCall();try{wake()}catch(e){return}let i=0;const f=()=>{document.querySelectorAll('.eight button').forEach((b,j)=>b.classList.toggle('now',j===i));if(i>=8)return stopCall();if(+a[i])hit(1);i++};f();ct=setInterval(f,330)}
-$('call').addEventListener('click',e=>{const b=e.target.closest('[data-h]'),id=e.target.id;if(b){const i=+b.dataset.h;resp[i]^=1;b.setAttribute('aria-pressed',!!resp[i]);if(resp[i]&&!ct)try{wake();hit(1)}catch(x){}}
- else if(id==='lis')playRow(CL[S.cl]);else if(id==='mine')playRow(resp);else if(id==='chk'){stopCall();quiet();if(resp.join('')===CL[S.cl]){S.cl++;cs='Yes! You matched it. Here is the next one.';resp=Array(8).fill(0);save()}else cs='Not quite the same. Play the call again and count to eight.';call()}});
-$('mw').innerHTML=[['Call and response','One person plays or sings. Everyone else answers.'],['Ostinato','A short pattern that repeats again and again.'],['Polyrhythm','Two or more rhythms at the same time.'],['Syncopation','Playing on the beats you don’t expect.'],['Shekere','A dried gourd with a net of beads. You shake it.'],['Balafon','Wooden bars that you hit with sticks, like a xylophone.']].map(w=>`<div class="panel" style="margin:0"><h3>${w[0]}</h3><p>${w[1]}</p><span class="sl" data-t="${w[0]}. ${w[1]}"></span></div>`).join('');
-onLeave=()=>{halt();stopCall()};
-
-/* ---- French shop ---- */
-const Q=[['une pomme','an apple',C(-16,0,26,'#d8342a')+C(16,0,26,'#d8342a')+R(-3,-44,6,22,'#6b4326')+P('M3-36Q24-52 34-34 18-24 3-36Z','#4d8f3c'),'0,50','cinquante centimes','50 cents'],['une banane','a banana',P('M-44-20Q-30 34 40 22L46 8Q0 14-26-28Z','#f7cf3a','stroke="#b98d1c" stroke-width="3"')+P('M-44-20l-4-10 14-4 8 6Z','#6b4326'),'0,60','soixante centimes','60 cents'],['une baguette','a baguette',`<g transform="rotate(-24)">${R(-62,-13,124,26,'#d99a4a','rx="13"')}${[-36,-10,16,42].map(x=>P(`M${x} -8l-10 16`,'none','stroke="#fbe0b0" stroke-width="6" stroke-linecap="round"')).join('')}</g>`,'1,20','un euro vingt','1 euro and 20 cents'],['du fromage','some cheese',P('M-48 24V-4L34-34Q50-22 50-4V24Z','#f6c33b','stroke="#c08e18" stroke-width="3"')+C(-14,10,7,'#d79c1c')+C(18,2,9,'#d79c1c'),'4,50','quatre euros cinquante','4 euros and 50 cents'],['un gâteau','a cake',R(-42,-8,84,36,'#b8693d','rx="5"')+P('M-46-6Q-46-28 0-28T46-6Q34 8 24-4 10 10 0-4-12 10-24-4-36 8-46-6Z','#ffd9e2')+C(0,-34,8,'#c22f23'),'3,40','trois euros quarante','3 euros and 40 cents'],['des fraises','some strawberries',[-24,20,-2].map((x,i)=>at(x,i===2?14:-6,1,P('M-18-12Q0-24 18-12 16 14 0 26-16 14-18-12Z','#dc2f3e')+P('M-14-14L0-28 14-14 0-8Z','#4d8f3c')+C(-5,0,2,'#fff')+C(6,4,2,'#fff'))).join(''),'2,30','deux euros trente','2 euros and 30 cents']];
-let sh='',sd=0;
-function stall(){$('stall').innerHTML=R(0,0,900,400,'#a9d8ef')+R(40,60,14,340,'#7a4a2a')+R(846,60,14,340,'#7a4a2a')+Array.from({length:10},(_,i)=>P(`M${i*90} 20h90v54q-45 40-90 0Z`,i%2?'#fff':'#2a5fa8')).join('')+R(20,366,860,34,'#8a5a34')+Q.map((q,i)=>{const x=160+(i%3)*290,y=i<3?158:290;return `<g role="button" tabindex="0" data-i="${i}" aria-label="${q[0]}">${R(x-125,y-62,250,122,'#fff3d8','rx="14" stroke="#7a4a2a" stroke-width="4"')}${at(x-70,y,.9,q[2])}<text x="${x+56}" y="${y+10}" text-anchor="middle" font-size="30" font-weight="800" fill="#1c2748">${q[3]} €</text></g>`}).join('')}
-function shop(){const n=S.s;if(n>=Q.length){const e='Merci! Au revoir! You served every customer.';$('smsg').innerHTML=`<h2>Merci ! Au revoir !</h2><p>You served every customer. Merci means thank you. Au revoir means goodbye.</p>${sayB('Merci ! Au revoir !','fr')}<button class="go" data-re="s">Play again</button>`;return}
- const o=[3,0,5,2,4,1][n],q=Q[o],f=`Bonjour ! ${n%2?'J’ai faim. ':''}Je voudrais ${q[0]}, s’il vous plaît.`;
- $('smsg').innerHTML=sd?`<h2>Voilà ! ${q[0][0].toUpperCase()+q[0].slice(1)}.</h2><p>“${q[0]}” means ${q[1]}. Ça fait ${q[4]}. That is ${q[5]}.</p>${sayB(`Voilà ! ${q[0]}. Ça fait ${q[4]}.`,'fr')}<button class="go" id="sn">Next customer</button>`:`<h2 lang="fr">${f}</h2><p${sh?' class="word"':''}>${sh||(n%2?'“J’ai faim” means “I am hungry”.':'“Je voudrais” means “I would like”.')}</p>${sayB(f,'fr')}`}
-const serve=i=>{if(S.s>=Q.length||sd)return;quiet();const o=[3,0,5,2,4,1][S.s];if(i===o){sd=1;sh=''}else sh=`That is ${Q[i][0]}, ${Q[i][1]}. Listen again.`;shop();$('smsg').scrollIntoView({block:'nearest'})};
-$('stall').onclick=e=>{const b=e.target.closest('[data-i]');if(b)serve(+b.dataset.i)};$('stall').onkeydown=e=>{const b=e.target.closest('[data-i]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();serve(+b.dataset.i)}};
-$('smsg').addEventListener('click',e=>{if(e.target.id==='sn'){quiet();sd=0;S.s++;save();shop();tabs()}});
-
-const NU=[[30,'trente'],[40,'quarante'],[50,'cinquante'],[60,'soixante'],[70,'soixante-dix'],[80,'quatre-vingts'],[100,'cent']],NO=[0,3,1,6,2,5,4];let nh='';
-function numbers(){const n=S.nu;if(n>=NU.length){$('nmsg').innerHTML=`<h3>Fantastique !</h3><p>${NU.map(x=>`${x[0]} ${x[1]}`).join(', ')}.</p>${sayB(NU.map(x=>x[1]).join(', ')+'.','fr')}<button class="go" data-re="nu">Play again</button>`;return}
- const w=NU[NO[n]][1];$('nmsg').innerHTML=`${nh?`<p class="word" style="margin:0 0 .6rem">${nh}</p>`:''}<h2 lang="fr">${w}</h2>${sayB(w,'fr')}<div class="sides nums">${NU.map((x,i)=>`<button data-m="${i}">${x[0]}</button>`).join('')}</div>`}
-$('nmsg').addEventListener('click',e=>{const m=e.target.dataset.m;if(m==null)return;quiet();const a=NU[NO[S.nu]],b=NU[m];if(a===b){nh=`Oui ! ${a[1]} is ${a[0]}.`;S.nu++;save()}else nh=`That is ${b[0]}, ${b[1]}. Listen again.`;numbers()});
-
-/* ---- architect ---- */
-const wl=['#e9c883','#b5533a','#dfe9ee','#f3ede0'],win={0:(x,y)=>R(x-24,y-32,48,64,'#4f86a8','stroke="#fff" stroke-width="6"')+P(`M${x} ${y-32}V${y+32}M${x-24} ${y}H${x+24}`,'none','stroke="#fff" stroke-width="5"'),1:(x,y)=>P(`M${x-24} ${y+32}V${y-10}A24 24 0 0 1 ${x+24} ${y-10}V${y+32}Z`,'#4f86a8','stroke="#fff" stroke-width="6"'),2:(x,y)=>C(x,y,28,'#4f86a8','stroke="#fff" stroke-width="6"')+P(`M${x} ${y-28}V${y+28}M${x-28} ${y}H${x+28}`,'none','stroke="#fff" stroke-width="4"')};
-const A=[['Walls',[['Cotswold stone','Many Kingham houses are built from golden stone.'],['Red brick','Bricks are made from clay baked in a hot oven.'],['Glass and steel','Many modern towers use lots of glass.'],['White render','Render is a smooth coat put over a wall.']]],['Roof',[['Gable roof','A gable is the pointy triangle at the end of a roof.'],['Dome','A dome is round, like half a ball.'],['Flat roof','You could grow a garden on a flat roof.'],['Tower','A tower is taller than it is wide.']]],['Windows',[['Square windows','These open like small doors or slide up and down.'],['Arched windows','An arch is a curved top. Arches are very strong.'],['Round windows','A round window can look like a ship’s porthole.']]],['Front',[['Plain door','Simple can look smart.'],['Columns','Columns are tall posts that hold up a roof. The ancient Greeks used them.'],['Porch','A porch keeps you dry while you knock.']]]];
-let last=0,top=0;
-const plan=(r,f,c)=>R(0,0,640,480,'#79b455')+R(280,360,80,120,'#d9c49a')+(f?R(f===1?236:262,340,f===1?168:116,62,f===1?'#fffaf0':'#7d6f66','stroke="#1c2748" stroke-width="4"'):'')+R(120,100,400,250,r===1||r===2?'#fffaf0':'#8d7f73','stroke="#1c2748" stroke-width="6"')+(r===0?P('M120 225H520','none','stroke="#1c2748" stroke-width="5"')+R(120,100,400,125,'#000','opacity=".12"'):r===1?C(320,225,105,'#4f9a8a','stroke="#1c2748" stroke-width="5"')+C(320,225,10,'#f4bd45'):r===2?[170,240,310,400,470].map((x,i)=>C(x,i%2?160:285,26,'#4d8f3c')).join(''):R(270,175,100,100,c,'stroke="#1c2748" stroke-width="5"')+P('M270 175L370 275M370 175L270 275','none','stroke="#1c2748" stroke-width="4"'))+tx(560,440,'Plan view');
-$('view').onclick=()=>{top=1-top;build()};
-$('arch').innerHTML=[['Zaha Hadid','She was born in Iraq and worked in London. Her buildings have big sweeping curves. She designed the pool building for the London 2012 Olympics.',R(0,0,300,150,'#bfe3ee')+R(0,120,300,30,'#79b455')+P('M14 120Q60 24 150 62T290 34Q270 104 286 120Z','#eef1f3','stroke="#1c2748" stroke-width="5" stroke-linejoin="round"')+P('M52 120Q90 74 150 92T256 78L262 120Z','#4f86a8')],['Friedensreich Hundertwasser','He was from Austria. He loved bright colours, wavy lines and trees growing on roofs. He did not like straight lines!',R(0,0,300,150,'#bfe3ee')+R(0,130,300,20,'#79b455')+P('M40 130V46Q70 34 100 46V130Z','#e2574c')+P('M100 130V30Q130 18 160 32V130Z','#f4bd45')+P('M160 130V52Q196 38 226 52V130Z','#3f7fc0')+P('M226 130V38Q246 28 266 40V130Z','#5aa469')+[[58,64],[78,96],[118,52],[136,88],[176,72],[202,100],[240,60]].map(a=>R(a[0],a[1],14,18,'#fffaf0','stroke="#1c2748" stroke-width="3" rx="3"')).join('')+[70,130,194].map((x,i)=>C(x,[36,20,40][i],14,'#4d8f3c')).join('')]].map(a=>`<div class="panel" style="margin:0"><svg viewBox="0 0 300 150" style="display:block;width:100%;border-radius:12px" aria-hidden="true">${a[2]}</svg><h3 style="margin-top:.6rem">${a[0]}</h3><p>${a[1]}</p><span class="sl" data-t="${a[0]}. ${a[1]}"></span></div>`).join('')+'<div class="panel" style="margin:0"><h3>Your turn</h3><p>Design a monument for Kingham on paper. A monument helps people remember someone or something. What should Kingham remember?</p><span class="sl" data-t="Design a monument for Kingham on paper. A monument helps people remember someone or something. What should Kingham remember?"></span></div>';
-function build(){const [w,r,n,f]=S.a,c=wl[w];let h=R(0,0,640,480,'#9fd2ec')+C(560,70,34,'#ffe27a')+P('M0 350Q160 290 330 340T640 320V480H0Z','#8fc070')+R(0,410,640,70,'#79b455')+P('M280 410H360L420 480H220Z','#d9c49a');
- if(r===3)h+=R(270,40,100,170,c)+R(340,40,30,170,'#000','opacity=".12"')+P('M256 44L320 0 384 44Z','#7d6f66')+C(320,100,24,'#fffaf0','stroke="#1c2748" stroke-width="5"')+P('M320 100V86M320 100H330','none','stroke="#1c2748" stroke-width="4"');
- h+=R(120,190,400,222,c)+R(470,190,50,222,'#000','opacity=".12"');
- if(w<2)h+=Array.from({length:42},(_,i)=>R(126+(i%7)*57+(i/7|0)%2*24,200+(i/7|0)*36,30,3,'#000','opacity=".14"')).join('');
- if(w===2)h+=[1,2,3,4,5,6,7].map(i=>R(118+i*50,190,4,222,'#8fa6b3')).join('')+[1,2].map(i=>R(120,190+i*74,400,4,'#8fa6b3')).join('');
- h+=r===0?P('M90 196L320 60 550 196Z','#7d6f66')+P('M320 60L550 196H470Z','#000','opacity=".14"')+P('M200 176L320 104 440 176Z',c):r===1?P('M180 190A140 120 0 0 1 460 190Z','#4f9a8a')+P('M370 80A140 120 0 0 1 460 190H410Q412 120 370 80Z','#000','opacity=".14"')+R(312,40,16,34,'#f4bd45')+R(110,182,420,16,'#fffaf0'):r===2?R(106,174,428,22,'#fffaf0')+[140,190,240,400,450,500].map(x=>C(x,166,18,'#4d8f3c')).join(''):R(106,180,428,18,'#7d6f66');
- h+=[170,240,400,470].map(x=>win[n](x,250)).join('')+[170,470].map(x=>win[n](x,350)).join('');
- h+=(f===1?P('M236 300L320 252 404 300Z','#fffaf0','stroke="#b9ad98" stroke-width="4"')+[250,290,350,390].map(x=>R(x-9,300,18,110,'#fffaf0','stroke="#b9ad98" stroke-width="3"')).join(''):f===2?R(262,304,116,106,c)+P('M250 308L320 262 390 308Z','#7d6f66'):'')+R(296,326,48,84,'#7b2d26')+C(334,372,4,'#f4bd45');
- if(top)h=plan(r,f,c);$('bld').innerHTML=h;$('view').textContent=top?'See it from the front':'See it from above';$('bld').setAttribute('aria-label',top?'Plan view of your building, from above':'Front of your building');$('parts').innerHTML=A.map((a,i)=>`<button data-q="${i}" class="part"><span>${a[0]}</span><b>${a[1][S.a[i]][0]}</b></button>`).join('');
- const o=A[last][1][S.a[last]];$('amsg').innerHTML=`<h3>${o[0]}</h3><p>${o[1]}</p>${sayB(o[0]+'. '+o[1])}<p class="word">Now draw your building on paper. Add your own details.</p>`}
-$('parts').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;quiet();last=+b.dataset.q;S.a[last]=(S.a[last]+1)%A[last][1].length;S.ad[last]=1;save();build();tabs();$('parts').children[last].focus()};
-
-/* ---- cinquain ---- */
-const LN=[[2,'What is it?','Steam train'],[4,'What is it like?','Shiny and green'],[6,'What does it do?','Puffing past the station'],[8,'How do you feel about it?','I wave to the people inside'],[2,'Say it another way','Goodbye']];
-function lines(){$('lines').innerHTML=LN.map((l,i)=>`<div class="ln"><label for="l${i}"><b>${l[1]}</b></label><input type="text" id="l${i}" maxlength="80" autocomplete="off" spellcheck="true" placeholder="Like: ${l[2]}"><div class="dots" role="group" aria-label="${l[0]} beats">${Array.from({length:l[0]},(_,j)=>`<button data-d="${i}" data-n="${j+1}" aria-pressed="${j<S.bt[i]}" aria-label="Beat ${j+1} of ${l[0]}">${j+1}</button>`).join('')}</div></div>`).join('');LN.forEach((_,i)=>$('l'+i).value=S.ln[i]||'')}
-function poem(){const a=S.ln.filter(x=>x.trim()),p=$('poem');p.innerHTML=`<h3>Your poem</h3><div id="pt"></div>${a.length?sayB(a.join('. ')):''}`;(a.length?a:['Your lines will show up here.']).forEach(x=>{const q=document.createElement('p');q.textContent=x;q.style.fontSize='1.15rem';$('pt').append(q)})}
-$('lines').oninput=e=>{S.ln[+e.target.id.slice(1)]=e.target.value;save();poem();tabs()};
-$('lines').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const i=+b.dataset.d,n=+b.dataset.n;S.bt[i]=S.bt[i]===n?n-1:n;save();b.parentNode.querySelectorAll('button').forEach((x,j)=>x.setAttribute('aria-pressed',j<S.bt[i]))};
-function draw(){document.querySelectorAll('.sl').forEach(s=>s.innerHTML=sayB(s.dataset.t));shop();build();poem();binary();call();numbers()}
-function first(){px();col();beat();stall();lines()}
-
-/* ---- shell ---- */
-const V=['mars', 'drum', 'shop', 'build', 'poem'],fin={mars:()=>S.did,drum:()=>S.drd,shop:()=>S.s>=Q.length,build:()=>Object.keys(S.ad).length>=4,poem:()=>S.ln.every(x=>x.trim())};
-function tabs(){tell({t:'done',k:K,d:Object.fromEntries(Object.keys(fin).map(k=>[k,!!fin[k]()]))});document.querySelectorAll('nav button').forEach(b=>{b.setAttribute('aria-current',b.dataset.v===S.view);b.classList.toggle('done',!!fin[b.dataset.v]())})}
-function show(v){quiet();onLeave();S.view=v;save();V.forEach(x=>$('s-'+x).hidden=x!==v);tabs()}
-const go=v=>tell({t:'go',k:K,v});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-v],[data-go],[data-re]');if(!b)return;if(b.dataset.re){quiet();S[b.dataset.re]=0;save();draw();tabs()}else go(b.dataset.v||b.dataset.go)});
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(V.includes(h))show(h)});
-const TT=['','blue','pink','straw','night'],D=document.documentElement;
-function look(){D.toggleAttribute('data-big',!!S.big);$('big').setAttribute('aria-pressed',!!S.big);S.tint?D.dataset.tint=S.tint:delete D.dataset.tint}
-$('big').onclick=()=>{S.big=S.big?0:1;save();look()};
-$('tint').onclick=()=>{S.tint=TT[(TT.indexOf(S.tint)+1)%5];save();look()};
-$('reset').onclick=()=>{quiet();Object.assign(S,START(),{view:V[0]});save();try{history.replaceState(null,'','#'+V[0])}catch(e){}location.reload()};
-look();first();draw();show(V.includes(location.hash.slice(1))?location.hash.slice(1):S.view);
-new ResizeObserver(()=>tell({t:'size',h:Math.ceil(document.body.getBoundingClientRect().height)})).observe(document.body);
+  let say2 = function(b) {
+    const was = on === b;
+    quiet();
+    if (was) return;
+    on = b;
+    b.classList.add("on");
+    tell({ t: "say", text: b.dataset.say, lang: b.dataset.lang || "en" });
+  }, quiz2 = function(k, id, Z, end, next, label) {
+    let h = "";
+    const d = () => {
+      const n = S[k];
+      $(id).innerHTML = n < Z.length ? "".concat(h ? '<p class="word" style="margin:0 0 .8rem">'.concat(h, "</p>") : "", "<h3>").concat(Z[n][0], "</h3>").concat(sayB(h + " " + Z[n][0] + " " + Z[n][1].join(", or ") + "?"), '<div class="sides">').concat(Z[n][1].map((a, i) => '<button data-z="'.concat(i, '">').concat(a, "</button>")).join(""), "</div>") : "<h3>".concat(h, " ").concat(end, "</h3>").concat(sayB(h + " " + end), '<button class="go" data-re="').concat(k, '">Play again</button><button class="go" data-go="').concat(next, '">').concat(label, "</button>");
+    };
+    quizzes.push(d);
+    $(id).addEventListener("click", (e) => {
+      const z = e.target.dataset.z;
+      if (z) {
+        quiet();
+        const c = Z[S[k]];
+        if (+z === c[2]) {
+          h = "Yes! " + c[3];
+          S[k]++;
+        } else h = "Not that one. Have another go.";
+        save();
+        d();
+        tabs2();
+      } else if (e.target.dataset.re) h = "";
+    });
+  }, jobsOn2 = function(a) {
+    $("jobs").innerHTML = a.map((j, i) => '<label><input type="checkbox" id="job'.concat(i, '" ').concat(S.jobs[i] ? "checked" : "", "><span>").concat(j, "</span></label>")).join("");
+    $("jobs").onchange = (e) => {
+      S.jobs[e.target.id.slice(3)] = e.target.checked;
+      save();
+      tabs2();
+    };
+  }, far2 = function() {
+    const c = $("far").getContext("2d");
+    S.px.forEach((p, i) => {
+      c.fillStyle = "rgb(".concat(p, ")");
+      c.fillRect(i % G, i / G | 0, 1, 1);
+    });
+  }, px2 = function() {
+    $("px").innerHTML = S.px.map((p, i) => '<button data-p="'.concat(i, '" style="background:rgb(').concat(p, ')" aria-label="Row ').concat((i / G | 0) + 1, ", column ").concat(i % G + 1, '"></button>')).join("");
+    far2();
+  }, col2 = function() {
+    const c = S.col.split(",");
+    ["cr", "cg", "cb"].forEach((k, i) => $(k).value = c[i]);
+    $("sw").style.background = "rgb(".concat(S.col, ")");
+    $("cn").textContent = names(...c.map(Number));
+  }, binary2 = function() {
+    const n = S.bi, t = BT[n], sum = LV.reduce((a, v, i) => a + v * lamp[i], 0);
+    if (n >= BT.length) {
+      const e = "You can count in binary, just like a computer on Mars.";
+      $("bin").innerHTML = "<h3>".concat(e, "</h3>").concat(sayB(e), '<button class="go" data-re="bi">Play again</button>');
+      return;
+    }
+    const ok = sum === t;
+    $("bin").innerHTML = "<h3>Make the number ".concat(t, '</h3><div class="lamps">').concat(LV.map((v, i) => '<button data-b="'.concat(i, '" aria-pressed="').concat(!!lamp[i], '" aria-label="Lamp worth ').concat(v, '"><b>').concat(v, "</b><span>").concat(lamp[i], "</span></button>")).join(""), '</div><p class="word">').concat(ok ? "Yes! ".concat(t, " is ").concat(lamp.join(""), " in binary.") : "Your lamps add up to ".concat(sum, "."), "</p>").concat(sayB(ok ? "Yes! You made ".concat(t, ".") : "Make the number ".concat(t, ". The lamps are worth 16, 8, 4, 2 and 1."))).concat(ok ? '<button class="go" id="bnx">Next number</button>' : "");
+  }, hit2 = function(i) {
+    const [, f, d] = DR[i], t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.setValueAtTime(f * 1.7, t);
+    o.frequency.exponentialRampToValueAtTime(f, t + 0.04);
+    g.gain.setValueAtTime(0.7, t);
+    g.gain.exponentialRampToValueAtTime(1e-3, t + d);
+    o.connect(g).connect(ac.destination);
+    o.start(t);
+    o.stop(t + d);
+  }, beat2 = function() {
+    $("beat").innerHTML = DR.map((d, i) => '<div class="lane"><b>'.concat(d[0], "</b><div>").concat(Array.from({ length: ST }, (_, j) => '<button data-l="'.concat(i, '" data-j="').concat(j, '" aria-pressed="').concat(!!S.dr[i][j], '" aria-label="').concat(d[0], " beat ").concat(j + 1, '"></button>')).join(""), "</div></div>")).join("");
+  }, call2 = function() {
+    const n = S.cl;
+    if (n >= CL.length) {
+      const e = "You copied every call! Now try it for real. Ask someone to clap a beat, then clap it back.";
+      $("call").innerHTML = "<h3>".concat(e, "</h3>").concat(sayB(e), '<button class="go" data-re="cl">Play again</button>');
+      return;
+    }
+    $("call").innerHTML = "<h3>".concat(cs || "Call ".concat(n + 1, " of ").concat(CL.length), '</h3><button class="go" id="lis">Play the call</button><div class="eight">').concat(resp.map((v, i) => '<button data-h="'.concat(i, '" aria-pressed="').concat(!!v, '" aria-label="Beat ').concat(i + 1, '">').concat(i + 1, "</button>")).join(""), '</div><div class="chips"><button id="mine">Play mine</button><button id="chk">Check it</button></div>');
+  }, playRow2 = function(a) {
+    halt();
+    stopCall();
+    try {
+      wake();
+    } catch (e) {
+      return;
+    }
+    let i = 0;
+    const f = () => {
+      document.querySelectorAll(".eight button").forEach((b, j) => b.classList.toggle("now", j === i));
+      if (i >= 8) return stopCall();
+      if (+a[i]) hit2(1);
+      i++;
+    };
+    f();
+    ct = setInterval(f, 330);
+  }, stall2 = function() {
+    $("stall").innerHTML = R(0, 0, 900, 400, "#a9d8ef") + R(40, 60, 14, 340, "#7a4a2a") + R(846, 60, 14, 340, "#7a4a2a") + Array.from({ length: 10 }, (_, i) => P("M".concat(i * 90, " 20h90v54q-45 40-90 0Z"), i % 2 ? "#fff" : "#2a5fa8")).join("") + R(20, 366, 860, 34, "#8a5a34") + Q.map((q, i) => {
+      const x = 160 + i % 3 * 290, y = i < 3 ? 158 : 290;
+      return '<g role="button" tabindex="0" data-i="'.concat(i, '" aria-label="').concat(q[0], '">').concat(R(x - 125, y - 62, 250, 122, "#fff3d8", 'rx="14" stroke="#7a4a2a" stroke-width="4"')).concat(at(x - 70, y, 0.9, q[2]), '<text x="').concat(x + 56, '" y="').concat(y + 10, '" text-anchor="middle" font-size="30" font-weight="800" fill="#1c2748">').concat(q[3], " €</text></g>");
+    }).join("");
+  }, shop2 = function() {
+    const n = S.s;
+    if (n >= Q.length) {
+      const e = "Merci! Au revoir! You served every customer.";
+      $("smsg").innerHTML = "<h2>Merci ! Au revoir !</h2><p>You served every customer. Merci means thank you. Au revoir means goodbye.</p>".concat(sayB("Merci ! Au revoir !", "fr"), '<button class="go" data-re="s">Play again</button>');
+      return;
+    }
+    const o = [3, 0, 5, 2, 4, 1][n], q = Q[o], f = "Bonjour ! ".concat(n % 2 ? "J’ai faim. " : "", "Je voudrais ").concat(q[0], ", s’il vous plaît.");
+    $("smsg").innerHTML = sd ? "<h2>Voilà ! ".concat(q[0][0].toUpperCase() + q[0].slice(1), ".</h2><p>“").concat(q[0], "” means ").concat(q[1], ". Ça fait ").concat(q[4], ". That is ").concat(q[5], ".</p>").concat(sayB("Voilà ! ".concat(q[0], ". Ça fait ").concat(q[4], "."), "fr"), '<button class="go" id="sn">Next customer</button>') : '<h2 lang="fr">'.concat(f, "</h2><p").concat(sh ? ' class="word"' : "", ">").concat(sh || (n % 2 ? "“J’ai faim” means “I am hungry”." : "“Je voudrais” means “I would like”."), "</p>").concat(sayB(f, "fr"));
+  }, numbers2 = function() {
+    const n = S.nu;
+    if (n >= NU.length) {
+      $("nmsg").innerHTML = "<h3>Fantastique !</h3><p>".concat(NU.map((x) => "".concat(x[0], " ").concat(x[1])).join(", "), ".</p>").concat(sayB(NU.map((x) => x[1]).join(", ") + ".", "fr"), '<button class="go" data-re="nu">Play again</button>');
+      return;
+    }
+    const w = NU[NO[n]][1];
+    $("nmsg").innerHTML = "".concat(nh ? '<p class="word" style="margin:0 0 .6rem">'.concat(nh, "</p>") : "", '<h2 lang="fr">').concat(w, "</h2>").concat(sayB(w, "fr"), '<div class="sides nums">').concat(NU.map((x, i) => '<button data-m="'.concat(i, '">').concat(x[0], "</button>")).join(""), "</div>");
+  }, build2 = function() {
+    const [w, r, n, f] = S.a, c = wl[w];
+    let h = R(0, 0, 640, 480, "#9fd2ec") + C(560, 70, 34, "#ffe27a") + P("M0 350Q160 290 330 340T640 320V480H0Z", "#8fc070") + R(0, 410, 640, 70, "#79b455") + P("M280 410H360L420 480H220Z", "#d9c49a");
+    if (r === 3) h += R(270, 40, 100, 170, c) + R(340, 40, 30, 170, "#000", 'opacity=".12"') + P("M256 44L320 0 384 44Z", "#7d6f66") + C(320, 100, 24, "#fffaf0", 'stroke="#1c2748" stroke-width="5"') + P("M320 100V86M320 100H330", "none", 'stroke="#1c2748" stroke-width="4"');
+    h += R(120, 190, 400, 222, c) + R(470, 190, 50, 222, "#000", 'opacity=".12"');
+    if (w < 2) h += Array.from({ length: 42 }, (_, i) => R(126 + i % 7 * 57 + (i / 7 | 0) % 2 * 24, 200 + (i / 7 | 0) * 36, 30, 3, "#000", 'opacity=".14"')).join("");
+    if (w === 2) h += [1, 2, 3, 4, 5, 6, 7].map((i) => R(118 + i * 50, 190, 4, 222, "#8fa6b3")).join("") + [1, 2].map((i) => R(120, 190 + i * 74, 400, 4, "#8fa6b3")).join("");
+    h += r === 0 ? P("M90 196L320 60 550 196Z", "#7d6f66") + P("M320 60L550 196H470Z", "#000", 'opacity=".14"') + P("M200 176L320 104 440 176Z", c) : r === 1 ? P("M180 190A140 120 0 0 1 460 190Z", "#4f9a8a") + P("M370 80A140 120 0 0 1 460 190H410Q412 120 370 80Z", "#000", 'opacity=".14"') + R(312, 40, 16, 34, "#f4bd45") + R(110, 182, 420, 16, "#fffaf0") : r === 2 ? R(106, 174, 428, 22, "#fffaf0") + [140, 190, 240, 400, 450, 500].map((x) => C(x, 166, 18, "#4d8f3c")).join("") : R(106, 180, 428, 18, "#7d6f66");
+    h += [170, 240, 400, 470].map((x) => win[n](x, 250)).join("") + [170, 470].map((x) => win[n](x, 350)).join("");
+    h += (f === 1 ? P("M236 300L320 252 404 300Z", "#fffaf0", 'stroke="#b9ad98" stroke-width="4"') + [250, 290, 350, 390].map((x) => R(x - 9, 300, 18, 110, "#fffaf0", 'stroke="#b9ad98" stroke-width="3"')).join("") : f === 2 ? R(262, 304, 116, 106, c) + P("M250 308L320 262 390 308Z", "#7d6f66") : "") + R(296, 326, 48, 84, "#7b2d26") + C(334, 372, 4, "#f4bd45");
+    if (top) h = plan(r, f, c);
+    $("bld").innerHTML = h;
+    $("view").textContent = top ? "See it from the front" : "See it from above";
+    $("bld").setAttribute("aria-label", top ? "Plan view of your building, from above" : "Front of your building");
+    $("parts").innerHTML = A.map((a, i) => '<button data-q="'.concat(i, '" class="part"><span>').concat(a[0], "</span><b>").concat(a[1][S.a[i]][0], "</b></button>")).join("");
+    const o = A[last][1][S.a[last]];
+    $("amsg").innerHTML = "<h3>".concat(o[0], "</h3><p>").concat(o[1], "</p>").concat(sayB(o[0] + ". " + o[1]), '<p class="word">Now draw your building on paper. Add your own details.</p>');
+  }, lines2 = function() {
+    $("lines").innerHTML = LN.map((l, i) => '<div class="ln"><label for="l'.concat(i, '"><b>').concat(l[1], '</b></label><input type="text" id="l').concat(i, '" maxlength="80" autocomplete="off" spellcheck="true" placeholder="Like: ').concat(l[2], '"><div class="dots" role="group" aria-label="').concat(l[0], ' beats">').concat(Array.from({ length: l[0] }, (_, j) => '<button data-d="'.concat(i, '" data-n="').concat(j + 1, '" aria-pressed="').concat(j < S.bt[i], '" aria-label="Beat ').concat(j + 1, " of ").concat(l[0], '">').concat(j + 1, "</button>")).join(""), "</div></div>")).join("");
+    LN.forEach((_, i) => $("l" + i).value = S.ln[i] || "");
+  }, poem2 = function() {
+    const a = S.ln.filter((x) => x.trim()), p = $("poem");
+    p.innerHTML = '<h3>Your poem</h3><div id="pt"></div>'.concat(a.length ? sayB(a.join(". ")) : "");
+    (a.length ? a : ["Your lines will show up here."]).forEach((x) => {
+      const q = document.createElement("p");
+      q.textContent = x;
+      q.style.fontSize = "1.15rem";
+      $("pt").append(q);
+    });
+  }, draw2 = function() {
+    document.querySelectorAll(".sl").forEach((s) => s.innerHTML = sayB(s.dataset.t));
+    shop2();
+    build2();
+    poem2();
+    binary2();
+    call2();
+    numbers2();
+  }, first2 = function() {
+    px2();
+    col2();
+    beat2();
+    stall2();
+    lines2();
+  }, tabs2 = function() {
+    tell({ t: "done", k: K, d: Object.fromEntries(Object.keys(fin).map((k) => [k, !!fin[k]()])) });
+    document.querySelectorAll("nav button").forEach((b) => {
+      b.setAttribute("aria-current", b.dataset.v === S.view);
+      b.classList.toggle("done", !!fin[b.dataset.v]());
+    });
+  }, show2 = function(v) {
+    quiet();
+    onLeave();
+    S.view = v;
+    save();
+    V.forEach((x) => $("s-" + x).hidden = x !== v);
+    tabs2();
+  }, look2 = function() {
+    D.toggleAttribute("data-big", !!S.big);
+    $("big").setAttribute("aria-pressed", !!S.big);
+    S.tint ? D.dataset.tint = S.tint : delete D.dataset.tint;
+  };
+  var say = say2, quiz = quiz2, jobsOn = jobsOn2, far = far2, px = px2, col = col2, binary = binary2, hit = hit2, beat = beat2, call = call2, playRow = playRow2, stall = stall2, shop = shop2, numbers = numbers2, build = build2, lines = lines2, poem = poem2, draw = draw2, first = first2, tabs = tabs2, show = show2, look = look2;
+  const $ = (i) => document.getElementById(i), K = "term-3-workshop-1", START = () => ({ px: Array(144).fill("240,180,135"), col: "210,90,45", did: 0, dr: ["001001001011", "100100100100", "100000100000"].map((l) => [...l].map(Number)), ms: 220, drd: 0, s: 0, a: [0, 0, 0, 0], ad: {}, bi: 0, cl: 0, nu: 0, ln: ["", "", "", "", ""], bt: [0, 0, 0, 0, 0] });
+  let S = __spreadProps(__spreadValues({}, START()), { big: 0, tint: "", view: "mars" }), onLeave = () => {
+  };
+  try {
+    Object.assign(S, JSON.parse(localStorage.getItem(K) || "{}"));
+  } catch (e) {
+  }
+  const tell = (m) => parent.postMessage(__spreadValues({ app: "mix" }, m), "*");
+  try {
+    const p = JSON.parse(name || "null");
+    if ((p == null ? void 0 : p.big) != null) Object.assign(S, p);
+  } catch (e) {
+  }
+  const save = () => {
+    tell({ t: "state", k: K, s: S });
+    try {
+      localStorage.setItem(K, JSON.stringify(S));
+    } catch (e) {
+    }
+  };
+  let T = null, on = null;
+  const quiet = () => {
+    if (on) tell({ t: "quiet" });
+    on == null ? void 0 : on.classList.remove("on");
+    on = null;
+  };
+  addEventListener("message", (e) => {
+    var _a;
+    if (e.source === parent && ((_a = e.data) == null ? void 0 : _a.t) === "said") {
+      on == null ? void 0 : on.classList.remove("on");
+      on = null;
+    }
+  });
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  const sayB = (t, l = "en") => true ? '<button class="say" data-lang="'.concat(l, '" data-say="').concat(esc(t), '">').concat(l === "fr" ? "Listen in French" : "Read to me", "</button>") : "";
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".say");
+    if (b) say2(b);
+  });
+  const R = (x, y, w, h, f, o = "") => '<rect x="'.concat(x, '" y="').concat(y, '" width="').concat(w, '" height="').concat(h, '" fill="').concat(f, '" ').concat(o, "/>");
+  const P = (d, f, o = "") => '<path d="'.concat(d, '" fill="').concat(f, '" ').concat(o, "/>");
+  const C = (x, y, r, f, o = "") => '<circle cx="'.concat(x, '" cy="').concat(y, '" r="').concat(r, '" fill="').concat(f, '" ').concat(o, "/>");
+  const at = (x, y, s, c) => '<g transform="translate('.concat(x, " ").concat(y, ") scale(").concat(s, ')">').concat(c, "</g>");
+  const tx = (x, y, t) => '<text x="'.concat(x, '" y="').concat(y, '" text-anchor="middle" font-size="24" font-weight="800" fill="#1c2748">').concat(t, "</text>");
+  const quizzes = [];
+  const G = 12, RV = "............|............|........bb..|........wb..|........g...|..ggggggg...|.gbbgwwgbg..|.ggggggggg..|..g..g..g...|.kk.kk.kk...|okkokkokkooo|oooooooooooo", PC = { b: "30,45,75", w: "240,240,240", g: "150,150,165", k: "30,30,30", o: "210,90,45", ".": "240,180,135" };
+  let hist = [], dragging = 0;
+  const names = (r, g, b) => {
+    const h = (x) => x > 200, l = (x) => x < 60;
+    return l(r) && l(g) && l(b) ? "Black: no light" : h(r) && h(g) && h(b) ? "White: all the light" : h(r) && h(g) && l(b) ? "Yellow: red and green light" : h(r) && l(g) && h(b) ? "Pink: red and blue light" : l(r) && h(g) && h(b) ? "Light blue: green and blue light" : h(r) && l(g) && l(b) ? "Red" : l(r) && h(g) && l(b) ? "Green" : l(r) && l(g) && h(b) ? "Blue" : "Your colour";
+  };
+  const paint = (b) => {
+    const i = +b.dataset.p;
+    if (S.px[i] === S.col) return;
+    S.px[i] = S.col;
+    b.style.background = "rgb(".concat(S.col, ")");
+    S.did = 1;
+    far2();
+  };
+  const snap = () => {
+    hist.push([...S.px]);
+    if (hist.length > 40) hist.shift();
+  };
+  $("px").onpointerdown = (e) => {
+    const b = e.target.closest("[data-p]");
+    if (b && e.pointerType === "mouse") {
+      snap();
+      paint(b);
+      dragging = 1;
+    }
+  };
+  $("px").onpointerover = (e) => {
+    const b = e.target.closest("[data-p]");
+    if (dragging && b) paint(b);
+  };
+  addEventListener("pointerup", () => {
+    if (dragging || S.did) {
+      dragging = 0;
+      save();
+      tabs2();
+    }
+  });
+  $("px").onclick = (e) => {
+    const b = e.target.closest("[data-p]");
+    if (b && S.px[+b.dataset.p] !== S.col) {
+      snap();
+      paint(b);
+      save();
+      tabs2();
+    }
+  };
+  ["cr", "cg", "cb"].forEach((k) => $(k).oninput = () => {
+    S.col = [$("cr").value, $("cg").value, $("cb").value].join();
+    col2();
+    save();
+  });
+  $("pal").innerHTML = ["255,0,0", "255,255,0", "0,150,0", "0,90,255", "210,90,45", "255,255,255", "0,0,0"].map((c) => '<button data-c="'.concat(c, '" style="background:rgb(').concat(c, ');width:48px" aria-label="').concat(names(...c.split(",").map(Number)).split(":")[0].replace("Your colour", c === "210,90,45" ? "Mars orange" : c[2] === "5" || c[2] === "1" ? "Dark green" : "Blue"), '"></button>')).join("");
+  $("pal").onclick = (e) => {
+    const c = e.target.dataset.c;
+    if (c) {
+      S.col = c;
+      col2();
+      save();
+    }
+  };
+  const setPx = (a) => {
+    snap();
+    S.px = a;
+    save();
+    px2();
+  };
+  $("rover").onclick = () => {
+    S.did = 1;
+    setPx(RV.split("|").join("").split("").map((c) => PC[c]));
+    tabs2();
+  };
+  $("clr").onclick = () => setPx(Array(G * G).fill("240,180,135"));
+  $("undo").onclick = () => {
+    if (hist.length) {
+      S.px = hist.pop();
+      save();
+      px2();
+    }
+  };
+  const BT = [3, 6, 9, 12, 21], LV = [16, 8, 4, 2, 1];
+  let lamp = [0, 0, 0, 0, 0];
+  $("bin").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-b]");
+    if (b) {
+      const i = +b.dataset.b;
+      lamp[i] ^= 1;
+      binary2();
+      $("bin").querySelector('[data-b="'.concat(i, '"]')).focus();
+    } else if (e.target.id === "bnx") {
+      quiet();
+      lamp = [0, 0, 0, 0, 0];
+      S.bi++;
+      save();
+      binary2();
+    }
+  });
+  $("zip").innerHTML = '<h3>Before</h3><div class="strip">'.concat("ooooooggbbbb".split("").map((c) => '<i class="'.concat(c, '"></i>')).join(""), '</div><p>Orange, orange, orange, orange, orange, orange, grey, grey, blue, blue, blue, blue.</p><h3 style="margin-top:.8rem">After</h3><p class="word">6 orange, 2 grey, 4 blue.</p><p>It is the same picture, but the message is much shorter.</p><span class="sl" data-t="Before: orange, orange, orange, orange, orange, orange, grey, grey, blue, blue, blue, blue. After: 6 orange, 2 grey, 4 blue. It is the same picture, but the message is much shorter."></span>');
+  const DR = [["High djembe", 420, 0.09], ["Low djembe", 150, 0.2], ["Dundun", 75, 0.4]], ST = 12;
+  let ac = null, tick = 0, timer = 0;
+  const halt = () => {
+    clearInterval(timer);
+    timer = 0;
+    $("play").textContent = "Play";
+    document.querySelectorAll(".now").forEach((x) => x.classList.remove("now"));
+  };
+  const step = () => {
+    const j = tick++ % ST;
+    document.querySelectorAll("#beat [data-j]").forEach((b) => b.classList.toggle("now", +b.dataset.j === j));
+    S.dr.forEach((l, i) => l[j] && hit2(i));
+  };
+  const run = () => {
+    clearInterval(timer);
+    timer = setInterval(step, S.ms);
+  };
+  $("play").onclick = () => {
+    if (timer) return halt();
+    stopCall();
+    try {
+      tell({ t: "hush" }), ac = ac || new AudioContext();
+      ac.resume();
+    } catch (e) {
+      return;
+    }
+    tick = 0;
+    S.drd = 1;
+    save();
+    tabs2();
+    step();
+    run();
+    $("play").textContent = "Stop";
+  };
+  $("slow").onclick = () => {
+    S.ms = Math.min(420, S.ms + 40);
+    save();
+    if (timer) run();
+  };
+  $("fast").onclick = () => {
+    S.ms = Math.max(120, S.ms - 40);
+    save();
+    if (timer) run();
+  };
+  $("beat").onclick = (e) => {
+    const b = e.target.closest("[data-l]");
+    if (!b) return;
+    const i = +b.dataset.l, j = +b.dataset.j;
+    S.dr[i][j] = S.dr[i][j] ? 0 : 1;
+    b.setAttribute("aria-pressed", !!S.dr[i][j]);
+    save();
+    if (S.dr[i][j] && !timer) try {
+      tell({ t: "hush" }), ac = ac || new AudioContext();
+      ac.resume();
+      hit2(i);
+    } catch (x) {
+    }
+  };
+  const pat = (a) => () => {
+    S.dr = a.map((l) => [...l].map(Number));
+    save();
+    beat2();
+  };
+  $("b1").onclick = pat(["001001001011", "100100100100", "100000100000"]);
+  $("b2").onclick = pat(["100010001000", "100100100100", "000000000000"]);
+  $("b0").onclick = pat(Array(3).fill("0".repeat(12)));
+  const CL = ["10001000", "10101010", "10010010", "10110100"];
+  let resp = Array(8).fill(0), ct = 0, cs = "";
+  const wake = () => {
+    tell({ t: "hush" }), ac = ac || new AudioContext();
+    ac.resume();
+  };
+  const stopCall = () => {
+    clearInterval(ct);
+    ct = 0;
+    document.querySelectorAll(".eight .now").forEach((x) => x.classList.remove("now"));
+  };
+  $("call").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-h]"), id = e.target.id;
+    if (b) {
+      const i = +b.dataset.h;
+      resp[i] ^= 1;
+      b.setAttribute("aria-pressed", !!resp[i]);
+      if (resp[i] && !ct) try {
+        wake();
+        hit2(1);
+      } catch (x) {
+      }
+    } else if (id === "lis") playRow2(CL[S.cl]);
+    else if (id === "mine") playRow2(resp);
+    else if (id === "chk") {
+      stopCall();
+      quiet();
+      if (resp.join("") === CL[S.cl]) {
+        S.cl++;
+        cs = "Yes! You matched it. Here is the next one.";
+        resp = Array(8).fill(0);
+        save();
+      } else cs = "Not quite the same. Play the call again and count to eight.";
+      call2();
+    }
+  });
+  $("mw").innerHTML = [["Call and response", "One person plays or sings. Everyone else answers."], ["Ostinato", "A short pattern that repeats again and again."], ["Polyrhythm", "Two or more rhythms at the same time."], ["Syncopation", "Playing on the beats you don’t expect."], ["Shekere", "A dried gourd with a net of beads. You shake it."], ["Balafon", "Wooden bars that you hit with sticks, like a xylophone."]].map((w) => '<div class="panel" style="margin:0"><h3>'.concat(w[0], "</h3><p>").concat(w[1], '</p><span class="sl" data-t="').concat(w[0], ". ").concat(w[1], '"></span></div>')).join("");
+  onLeave = () => {
+    halt();
+    stopCall();
+  };
+  const Q = [["une pomme", "an apple", C(-16, 0, 26, "#d8342a") + C(16, 0, 26, "#d8342a") + R(-3, -44, 6, 22, "#6b4326") + P("M3-36Q24-52 34-34 18-24 3-36Z", "#4d8f3c"), "0,50", "cinquante centimes", "50 cents"], ["une banane", "a banana", P("M-44-20Q-30 34 40 22L46 8Q0 14-26-28Z", "#f7cf3a", 'stroke="#b98d1c" stroke-width="3"') + P("M-44-20l-4-10 14-4 8 6Z", "#6b4326"), "0,60", "soixante centimes", "60 cents"], ["une baguette", "a baguette", '<g transform="rotate(-24)">'.concat(R(-62, -13, 124, 26, "#d99a4a", 'rx="13"')).concat([-36, -10, 16, 42].map((x) => P("M".concat(x, " -8l-10 16"), "none", 'stroke="#fbe0b0" stroke-width="6" stroke-linecap="round"')).join(""), "</g>"), "1,20", "un euro vingt", "1 euro and 20 cents"], ["du fromage", "some cheese", P("M-48 24V-4L34-34Q50-22 50-4V24Z", "#f6c33b", 'stroke="#c08e18" stroke-width="3"') + C(-14, 10, 7, "#d79c1c") + C(18, 2, 9, "#d79c1c"), "4,50", "quatre euros cinquante", "4 euros and 50 cents"], ["un gâteau", "a cake", R(-42, -8, 84, 36, "#b8693d", 'rx="5"') + P("M-46-6Q-46-28 0-28T46-6Q34 8 24-4 10 10 0-4-12 10-24-4-36 8-46-6Z", "#ffd9e2") + C(0, -34, 8, "#c22f23"), "3,40", "trois euros quarante", "3 euros and 40 cents"], ["des fraises", "some strawberries", [-24, 20, -2].map((x, i) => at(x, i === 2 ? 14 : -6, 1, P("M-18-12Q0-24 18-12 16 14 0 26-16 14-18-12Z", "#dc2f3e") + P("M-14-14L0-28 14-14 0-8Z", "#4d8f3c") + C(-5, 0, 2, "#fff") + C(6, 4, 2, "#fff"))).join(""), "2,30", "deux euros trente", "2 euros and 30 cents"]];
+  let sh = "", sd = 0;
+  const serve = (i) => {
+    if (S.s >= Q.length || sd) return;
+    quiet();
+    const o = [3, 0, 5, 2, 4, 1][S.s];
+    if (i === o) {
+      sd = 1;
+      sh = "";
+    } else sh = "That is ".concat(Q[i][0], ", ").concat(Q[i][1], ". Listen again.");
+    shop2();
+    $("smsg").scrollIntoView({ block: "nearest" });
+  };
+  $("stall").onclick = (e) => {
+    const b = e.target.closest("[data-i]");
+    if (b) serve(+b.dataset.i);
+  };
+  $("stall").onkeydown = (e) => {
+    const b = e.target.closest("[data-i]");
+    if (b && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      serve(+b.dataset.i);
+    }
+  };
+  $("smsg").addEventListener("click", (e) => {
+    if (e.target.id === "sn") {
+      quiet();
+      sd = 0;
+      S.s++;
+      save();
+      shop2();
+      tabs2();
+    }
+  });
+  const NU = [[30, "trente"], [40, "quarante"], [50, "cinquante"], [60, "soixante"], [70, "soixante-dix"], [80, "quatre-vingts"], [100, "cent"]], NO = [0, 3, 1, 6, 2, 5, 4];
+  let nh = "";
+  $("nmsg").addEventListener("click", (e) => {
+    const m = e.target.dataset.m;
+    if (m == null) return;
+    quiet();
+    const a = NU[NO[S.nu]], b = NU[m];
+    if (a === b) {
+      nh = "Oui ! ".concat(a[1], " is ").concat(a[0], ".");
+      S.nu++;
+      save();
+    } else nh = "That is ".concat(b[0], ", ").concat(b[1], ". Listen again.");
+    numbers2();
+  });
+  const wl = ["#e9c883", "#b5533a", "#dfe9ee", "#f3ede0"], win = { 0: (x, y) => R(x - 24, y - 32, 48, 64, "#4f86a8", 'stroke="#fff" stroke-width="6"') + P("M".concat(x, " ").concat(y - 32, "V").concat(y + 32, "M").concat(x - 24, " ").concat(y, "H").concat(x + 24), "none", 'stroke="#fff" stroke-width="5"'), 1: (x, y) => P("M".concat(x - 24, " ").concat(y + 32, "V").concat(y - 10, "A24 24 0 0 1 ").concat(x + 24, " ").concat(y - 10, "V").concat(y + 32, "Z"), "#4f86a8", 'stroke="#fff" stroke-width="6"'), 2: (x, y) => C(x, y, 28, "#4f86a8", 'stroke="#fff" stroke-width="6"') + P("M".concat(x, " ").concat(y - 28, "V").concat(y + 28, "M").concat(x - 28, " ").concat(y, "H").concat(x + 28), "none", 'stroke="#fff" stroke-width="4"') };
+  const A = [["Walls", [["Cotswold stone", "Many Kingham houses are built from golden stone."], ["Red brick", "Bricks are made from clay baked in a hot oven."], ["Glass and steel", "Many modern towers use lots of glass."], ["White render", "Render is a smooth coat put over a wall."]]], ["Roof", [["Gable roof", "A gable is the pointy triangle at the end of a roof."], ["Dome", "A dome is round, like half a ball."], ["Flat roof", "You could grow a garden on a flat roof."], ["Tower", "A tower is taller than it is wide."]]], ["Windows", [["Square windows", "These open like small doors or slide up and down."], ["Arched windows", "An arch is a curved top. Arches are very strong."], ["Round windows", "A round window can look like a ship’s porthole."]]], ["Front", [["Plain door", "Simple can look smart."], ["Columns", "Columns are tall posts that hold up a roof. The ancient Greeks used them."], ["Porch", "A porch keeps you dry while you knock."]]]];
+  let last = 0, top = 0;
+  const plan = (r, f, c) => R(0, 0, 640, 480, "#79b455") + R(280, 360, 80, 120, "#d9c49a") + (f ? R(f === 1 ? 236 : 262, 340, f === 1 ? 168 : 116, 62, f === 1 ? "#fffaf0" : "#7d6f66", 'stroke="#1c2748" stroke-width="4"') : "") + R(120, 100, 400, 250, r === 1 || r === 2 ? "#fffaf0" : "#8d7f73", 'stroke="#1c2748" stroke-width="6"') + (r === 0 ? P("M120 225H520", "none", 'stroke="#1c2748" stroke-width="5"') + R(120, 100, 400, 125, "#000", 'opacity=".12"') : r === 1 ? C(320, 225, 105, "#4f9a8a", 'stroke="#1c2748" stroke-width="5"') + C(320, 225, 10, "#f4bd45") : r === 2 ? [170, 240, 310, 400, 470].map((x, i) => C(x, i % 2 ? 160 : 285, 26, "#4d8f3c")).join("") : R(270, 175, 100, 100, c, 'stroke="#1c2748" stroke-width="5"') + P("M270 175L370 275M370 175L270 275", "none", 'stroke="#1c2748" stroke-width="4"')) + tx(560, 440, "Plan view");
+  $("view").onclick = () => {
+    top = 1 - top;
+    build2();
+  };
+  $("arch").innerHTML = [["Zaha Hadid", "She was born in Iraq and worked in London. Her buildings have big sweeping curves. She designed the pool building for the London 2012 Olympics.", R(0, 0, 300, 150, "#bfe3ee") + R(0, 120, 300, 30, "#79b455") + P("M14 120Q60 24 150 62T290 34Q270 104 286 120Z", "#eef1f3", 'stroke="#1c2748" stroke-width="5" stroke-linejoin="round"') + P("M52 120Q90 74 150 92T256 78L262 120Z", "#4f86a8")], ["Friedensreich Hundertwasser", "He was from Austria. He loved bright colours, wavy lines and trees growing on roofs. He did not like straight lines!", R(0, 0, 300, 150, "#bfe3ee") + R(0, 130, 300, 20, "#79b455") + P("M40 130V46Q70 34 100 46V130Z", "#e2574c") + P("M100 130V30Q130 18 160 32V130Z", "#f4bd45") + P("M160 130V52Q196 38 226 52V130Z", "#3f7fc0") + P("M226 130V38Q246 28 266 40V130Z", "#5aa469") + [[58, 64], [78, 96], [118, 52], [136, 88], [176, 72], [202, 100], [240, 60]].map((a) => R(a[0], a[1], 14, 18, "#fffaf0", 'stroke="#1c2748" stroke-width="3" rx="3"')).join("") + [70, 130, 194].map((x, i) => C(x, [36, 20, 40][i], 14, "#4d8f3c")).join("")]].map((a) => '<div class="panel" style="margin:0"><svg viewBox="0 0 300 150" style="display:block;width:100%;border-radius:12px" aria-hidden="true">'.concat(a[2], '</svg><h3 style="margin-top:.6rem">').concat(a[0], "</h3><p>").concat(a[1], '</p><span class="sl" data-t="').concat(a[0], ". ").concat(a[1], '"></span></div>')).join("") + '<div class="panel" style="margin:0"><h3>Your turn</h3><p>Design a monument for Kingham on paper. A monument helps people remember someone or something. What should Kingham remember?</p><span class="sl" data-t="Design a monument for Kingham on paper. A monument helps people remember someone or something. What should Kingham remember?"></span></div>';
+  $("parts").onclick = (e) => {
+    const b = e.target.closest("[data-q]");
+    if (!b) return;
+    quiet();
+    last = +b.dataset.q;
+    S.a[last] = (S.a[last] + 1) % A[last][1].length;
+    S.ad[last] = 1;
+    save();
+    build2();
+    tabs2();
+    $("parts").children[last].focus();
+  };
+  const LN = [[2, "What is it?", "Steam train"], [4, "What is it like?", "Shiny and green"], [6, "What does it do?", "Puffing past the station"], [8, "How do you feel about it?", "I wave to the people inside"], [2, "Say it another way", "Goodbye"]];
+  $("lines").oninput = (e) => {
+    S.ln[+e.target.id.slice(1)] = e.target.value;
+    save();
+    poem2();
+    tabs2();
+  };
+  $("lines").onclick = (e) => {
+    const b = e.target.closest("[data-d]");
+    if (!b) return;
+    const i = +b.dataset.d, n = +b.dataset.n;
+    S.bt[i] = S.bt[i] === n ? n - 1 : n;
+    save();
+    b.parentNode.querySelectorAll("button").forEach((x, j) => x.setAttribute("aria-pressed", j < S.bt[i]));
+  };
+  const V = ["mars", "drum", "shop", "build", "poem"], fin = { mars: () => S.did, drum: () => S.drd, shop: () => S.s >= Q.length, build: () => Object.keys(S.ad).length >= 4, poem: () => S.ln.every((x) => x.trim()) };
+  const go = (v) => tell({ t: "go", k: K, v });
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-v],[data-go],[data-re]");
+    if (!b) return;
+    if (b.dataset.re) {
+      quiet();
+      S[b.dataset.re] = 0;
+      save();
+      draw2();
+      tabs2();
+    } else go(b.dataset.v || b.dataset.go);
+  });
+  addEventListener("hashchange", () => {
+    const h = location.hash.slice(1);
+    if (V.includes(h)) show2(h);
+  });
+  const TT = ["", "blue", "pink", "straw", "night"], D = document.documentElement;
+  $("big").onclick = () => {
+    S.big = S.big ? 0 : 1;
+    save();
+    look2();
+  };
+  $("tint").onclick = () => {
+    S.tint = TT[(TT.indexOf(S.tint) + 1) % 5];
+    save();
+    look2();
+  };
+  $("reset").onclick = () => {
+    quiet();
+    Object.assign(S, START(), { view: V[0] });
+    save();
+    try {
+      history.replaceState(null, "", "#" + V[0]);
+    } catch (e) {
+    }
+    location.reload();
+  };
+  look2();
+  first2();
+  draw2();
+  show2(V.includes(location.hash.slice(1)) ? location.hash.slice(1) : S.view);
+  new ResizeObserver(() => tell({ t: "size", h: Math.ceil(document.body.getBoundingClientRect().height) })).observe(document.body);
 }
 </script></body></html>

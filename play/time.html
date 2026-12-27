@@ -3,7 +3,25 @@
 <title>Kingham time machine</title>
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<style>@font-face{font-family:Lexend;font-weight:100 900;font-display:swap;src:url(../fonts/lexend.woff2) format('woff2')}</style>
+<style>@font-face{font-family:Lexend;font-weight:100 900;font-display:swap;src:url(../fonts/lexend.woff2) format('woff2')}</style><script>
+/* Fills in what older browsers lack (Safari 11 to 14). Loaded before the app by build-page.py. */
+(function(){
+function add(o,k,f){if(!o[k])Object.defineProperty(o,k,{value:f,writable:true,configurable:true})}
+add(String.prototype,'replaceAll',function(a,b){if(a instanceof RegExp)return this.replace(a,b);return this.split(a).join(typeof b==='function'?b(a):b)});
+add(Array.prototype,'flat',function(){return Array.prototype.concat.apply([],this)});
+add(Array.prototype,'flatMap',function(f,t){return Array.prototype.concat.apply([],this.map(f,t))});
+add(Array.prototype,'at',function(i){return this[i<0?this.length+i:i]});
+add(Object,'fromEntries',function(e){var o={};Array.from(e).forEach(function(x){o[x[0]]=x[1]});return o});
+add(Element.prototype,'toggleAttribute',function(n,on){var has=this.hasAttribute(n);if(on===undefined)on=!has;if(on){if(!has)this.setAttribute(n,'')}else this.removeAttribute(n);return !!on});
+if(!window.AudioContext&&window.webkitAudioContext)window.AudioContext=window.webkitAudioContext;
+if(!window.ResizeObserver)window.ResizeObserver=function(cb){var els=[],was=[];
+ setInterval(function(){for(var i=0,hit=0;i<els.length;i++){var s=els[i].offsetWidth+'x'+els[i].offsetHeight;if(s!==was[i]){was[i]=s;hit=1}}if(hit)cb(els.map(function(e){return{target:e,contentRect:e.getBoundingClientRect()}}))},300);
+ this.observe=function(e){els.push(e)};this.unobserve=this.disconnect=function(){els=[];was=[]}};
+/* old Safari ignores "gap" in flex rows, so the page falls back to margins (see build-page.py) */
+var d=document.createElement('div'),c;d.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute';d.appendChild(document.createElement('i'));d.appendChild(document.createElement('i'));
+document.documentElement.appendChild(d);c=d.scrollHeight===1;document.documentElement.removeChild(d);if(!c)document.documentElement.className+=' nogap';
+})();
+</script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fdeebf,#18203a);--card:light-dark(#fffaf0,#25305a);--ink:light-dark(#1c2748,#fbeecb);--honey:light-dark(#f4bd45,#3a4677);--red:#c22f23;--line:light-dark(#1c2748,#c9b98a);--soft:light-dark(#4a5270,#d5cba9);--ppl:light-dark(#c22f23,#ff9a80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -95,174 +113,446 @@ html,body{background:var(--bg)}header,details{display:none!important}main sectio
 <button id="reset">Start everything again</button></details>
 </main>
 <script>
+var __defProp = Object.defineProperty;
+var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __propIsEnum = Object.prototype.propertyIsEnumerable;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __spreadValues = (a, b) => {
+  for (var prop in b || (b = {}))
+    if (__hasOwnProp.call(b, prop))
+      __defNormalProp(a, prop, b[prop]);
+  if (__getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(b)) {
+      if (__propIsEnum.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    }
+  return a;
+};
 {
-const $=i=>document.getElementById(i),K='kingham-tm-1';
-let S={found:{},era:0,order:0,mix:null,ppl:0,jobs:{},deb:[],side:'',r1:0,r2:0,fs:0,rl:0,ph:{},big:0,tint:'',view:'travel'};
-try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
-const tell=m=>parent.postMessage({app:"mix",...m},"*");
-try{const p=JSON.parse(name||"null");if(p?.big!=null)Object.assign(S,p)}catch(e){}
-const save=()=>{tell({t:"state",k:K,s:S});try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
-
-/* ---- read aloud ---- */
-let T=null,on=null;
-const quiet=()=>{if(on)tell({t:'quiet'});on?.classList.remove('on');on=null};
-addEventListener('message',e=>{if(e.source===parent&&e.data?.t==='said'){on?.classList.remove('on');on=null}});
-function say(b){const was=on===b;quiet();if(was)return;on=b;b.classList.add('on');tell({t:'say',text:b.dataset.say,lang:b.dataset.lang||'en'})}
-const esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-const sayB=t=>true?`<button class="say" data-say="${esc(t)}">Read to me</button>`:'';
-document.addEventListener('click',e=>{const b=e.target.closest('.say');if(b)say(b)});
-
-/* ---- drawing kit ---- */
-const R=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${o}/>`;
-const P=(d,f,o='')=>`<path d="${d}" fill="${f}" ${o}/>`;
-const C=(x,y,r,f,o='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`;
-const at=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})">${c}</g>`;
-const hut=(x,y,s=1)=>at(x,y,s,R(-34,-30,68,30,'#d9b27c')+R(14,-30,20,30,'#b98d58')+P('M-46-26Q-26-74 0-76 26-74 46-26Z','#c79a3e')+P('M0-76Q26-74 46-26L22-26Q18-60 0-76Z','#9c7429')+R(-9,-22,18,22,'#4d3520'));
-const cot=(x,y,s=1,w='#eec878',r='#8d7f73')=>at(x,y,s,R(-44,-46,88,46,w)+R(24,-46,20,46,'#000','opacity=".13"')+R(22,-94,14,30,w)+P('M-52-44L-36-80H36L52-44Z',r)+P('M36-80L52-44H26L18-80Z','#000','opacity=".14"')+R(-8,-26,16,26,'#7b2d26')+R(-34,-34,16,14,'#fff6d8','stroke="#6b5a3a" stroke-width="2"')+R(18,-34,16,14,'#fff6d8','stroke="#6b5a3a" stroke-width="2"'));
-const church=(x,y,s=1)=>at(x,y,s,R(-10,-62,110,62,'#e6c583')+P('M-16-60L0-92H94L108-60Z','#86796e')+R(-54,-132,48,132,'#efcf8f')+R(-20,-132,14,132,'#000','opacity=".13"')+P('M-58-130v-16h12v8h9v-8h13v8h9v-8h13v16Z','#efcf8f')+[14,44,74].map(i=>P(`M${i} -12v-22q8-14 16 0v22Z`,'#46617d')).join('')+P('M-38-90v-16q8-12 16 0v16Z','#46617d')+P('M-40 0v-24q10-16 20 0v24Z','#6a3a25'));
-const tree=(x,y,s=1)=>at(x,y,s,R(-5,-30,10,30,'#70482b')+C(0,-56,32,'#4d8f3c')+C(-20,-42,20,'#4d8f3c')+C(12,-66,18,'#74b44f')+P('M8-28Q40-34 31-64Q22-38 0-28Z','#35702f'));
-const man=(x,y,c,s=1,h='#6b4326')=>at(x,y,s,P('M-9 0L-10-34Q0-44 10-34L9 0H2V-14H-2V0Z',c)+C(0,-46,9,'#eab68c')+P('M-9-47Q0-64 9-47Z',h));
-const mill=(x,y,s,dead)=>at(x,y,s,R(-50,-84,100,84,'#e3bd72')+R(28,-84,22,84,'#000','opacity=".13"')+P('M-60-82L0-128 60-82Z','#86796e')+R(-32,-64,18,20,dead?'#5b4b3c':'#fff6d8')+R(4,-64,18,20,dead?'#5b4b3c':'#fff6d8')+R(-20,-34,22,34,'#5e3a22')+(dead?'':C(66,-22,38,'none','stroke="#5e3a22" stroke-width="9"')+[0,45,90,135].map(a=>`<path d="M66-62V18" stroke="#5e3a22" stroke-width="6" transform="rotate(${a} 66 -22)"/>`).join('')));
-const steam=`<g class="roll">${C(-30,-150,20,'#fff','opacity=".9"')+C(-64,-166,27,'#fff','opacity=".75"')+C(-108,-176,34,'#fff','opacity=".5"')}${R(-330,-74,130,56,'#7c3b22')+R(-338,-82,146,10,'#40251a')+[-314,-276,-238].map(i=>R(i,-62,26,22,'#ffe9ab')).join('')}${R(-180,-84,64,66,'#1f5136')+R(-188,-92,80,10,'#12331f')+R(-164,-74,30,24,'#ffe9ab')+R(-118,-66,104,44,'#2b6b47')+R(-118,-66,104,12,'#4b9268')+R(-46,-104,16,40,'#12331f')+R(-52,-110,28,10,'#c99a2e')+C(-84,-70,11,'#c99a2e')+R(-190,-22,182,10,'#a02a20')}${[-306,-226,-164,-108,-68,-30].map(i=>C(i,-10,i>-190?15:12,'#222b3a')+C(i,-10,5,'#c99a2e')).join('')}</g>`;
-const modern=`<g class="roll">${P('M-420-76H-40Q0-70 12-20V-12H-420Z','#1d5a43')+R(-420,-24,428,10,'#e9e6dc')+[-400,-350,-300,-250,-200,-150,-100].map(i=>R(i,-64,38,24,'#cfe8f4')).join('')+P('M-44-64H-26Q-8-58-4-40H-44Z','#cfe8f4')+[-370,-330,-90,-50].map(i=>C(i,-8,10,'#222b3a')).join('')}</g>`;
-const vs=R(-90,-62,180,62,'#efcf8f')+R(60,-62,30,62,'#000','opacity=".12"')+P('M-100-60L-72-104H72L100-60Z','#8d7f73')+P('M-46-60L-20-108 6-60Z','#efcf8f')+R(-32,-62,24,34,'#46617d')+R(40,-128,20,26,'#efcf8f')+P('M34-126L50-146 66-126Z','#8d7f73')+C(50,-114,6,'#c99a2e')+[-80,20,44].map(i=>R(i,-46,18,26,'#46617d')).join('')+R(-6,-28,18,28,'#7b2d26');
-const rail=R(0,452,1000,16,'#a89a86')+Array.from({length:42},(_,i)=>R(i*24,455,12,12,'#6b4a30')).join('')+R(0,452,1000,4,'#4f5866')+R(0,464,1000,4,'#4f5866');
-const sign=(x,y,a,b)=>{const w=Math.max(a.length,(b||'').length)*11+26;return R(x-w/2+8,y,7,54,'#5a3a22')+R(x+w/2-15,y,7,54,'#5a3a22')+R(x-w/2,y-34,w,b?54:36,'#fffaf0','stroke="#1c2748" stroke-width="4" rx="4"')+`<text x="${x}" y="${y-10}" text-anchor="middle" font-size="19" font-weight="800" fill="#1c2748">${a}</text>`+(b?`<text x="${x}" y="${y+12}" text-anchor="middle" font-size="19" font-weight="800" fill="#1c2748">${b}</text>`:'')};
-const platform=R(180,470,440,34,'#c9b48c')+R(180,470,440,7,'#f3e3bb');
-const sky=`<defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="#79c1e8"/><stop offset="1" stop-color="#e2f1df"/></linearGradient><clipPath id="hl"><path d="M0 250Q260 170 520 220T1000 190V360H0Z"/></clipPath></defs>`+R(0,0,1000,560,'url(#sk)')+C(820,78,38,'#ffe27a')+P('M120 90q8-28 38-20 18-26 44-4 30-4 28 24Z','#fff','opacity=".9"')+P('M560 66q8-22 30-16 16-20 36-2 24-2 22 18Z','#fff','opacity=".8"')+P('M0 210Q180 130 420 180T1000 130V300H0Z','#a9cfa0')+P('M0 250Q260 170 520 220T1000 190V360H0Z','#8fc070');
-const strips=`<g clip-path="url(#hl)">${Array.from({length:26},(_,i)=>P(`M${i*42-40} 370L${i*30+120} 160h30L${i*42+2} 370Z`,['#e7c556','#9cc65c','#c79a55','#d8d36a'][i%4])).join('')}</g>`;
-const hedged=`<g clip-path="url(#hl)">${P('M0 150H300L260 370H0Z','#a4cc62')+P('M300 150H560L590 370H260Z','#e8cb62')+P('M560 150H790L850 370H590Z','#86bb58')+P('M790 150H1000V370H850Z','#c9d468')}<g fill="none" stroke="#3f7a35" stroke-width="9" stroke-linecap="round" stroke-dasharray="3 9"><path d="M300 150L260 370M560 150L590 370M790 150L850 370M0 290Q300 250 580 282T1000 262"/></g></g>`;
-const ground=P('M0 330Q300 300 560 326T1000 310V560H0Z','#79b455');
-const water=P('M1000 400Q840 408 770 446T560 520 400 560H1000Z','#4a9fce')+P('M1000 424Q880 440 830 482T640 528 560 560H640Q720 540 860 500T1000 450Z','#8fcbe8');
-const far=[hut(130,372,.8),hut(60,400,1)].join('');
-const stone=cot(64,396,1)+cot(168,382,.86,'#e9bd68')+church(260,376,.82)+tree(12,420,1.1);
-
-/* ---- the five times ---- */
-const E=[
-{y:'1086',t:'A tiny village of huts',art:()=>sky+strips+ground+water+far+hut(250,364,.8)+hut(350,372,.95)+hut(470,362,.8)+tree(560,370,.9)+tree(930,360,1.2)+tree(20,460,1.3)+mill(690,452,.95)+R(265,470,90,8,'#6a4022')+R(272,478,8,34,'#6a4022')+R(340,478,8,34,'#6a4022')+man(246,512,'#5a3f7a',1.5,'#3b2a1c')+P('M284 468L310 456 336 468V446L310 436 284 446Z','#fff6d8','stroke="#7b2d26" stroke-width="4"')+man(420,440,'#a5502c',1.1)+man(446,444,'#3f6b8f',.9,'#d9a441')+man(560,452,'#7a6a2f',1.1),
- c:[[310,424,'A very big book','In 1086 the king wanted to know who lived where. His helpers wrote it all in the Domesday Book. Kingham is in it!','The book lists at least 33 homes in Kingham.'],[470,322,'What’s in a name?','Kingham is a very old name. It means the home of Cæga and his people.','“Ham” is an old word for home.'],[690,372,'The watermill','The water turned a big wheel. The wheel turned heavy stones. The stones crushed grain to make flour.','Kingham had a watermill by 1086.']]},
-{y:'1840s',t:'Farms, pubs and busy hands',art:()=>sky+strips+ground+water+stone+cot(420,376,.9)+cot(530,384,1,'#e9bd68')+tree(630,376,1)+tree(940,364,1.3)+mill(710,456,.9)+man(610,300,'#3f6b8f',.8)+P('M636 298v-18h34l12-14 8 8-8 10v14h-5v-10h-30v10Z','#7a4a2a')+R(300,462,96,42,'#e6c583')+[0,1,2].map(i=>R(300,462+i*14,96,2,'#a88446')).join('')+[24,60].map(i=>R(300+i,462,2,42,'#a88446')).join('')+R(330,448,40,14,'#efcf8f')+man(284,506,'#8b5a2b',1.4)+man(416,506,'#4b6b52',1.4)+R(576,336,6,54,'#5a3a22')+R(560,330,42,34,'#c22f23','stroke="#fff6d8" stroke-width="3"')+P('M572 338h16v18h-16Zm16 4h7v9h-7','#ffe08a'),
- c:[[660,246,'Stripy fields','Farmers shared huge open fields. Each farmer had long strips of land to grow crops.','These are called open fields.'],[348,424,'Building with stone','In 1841, seven stone workers lived in Kingham. They are called masons. Others made shoes, clothes and bread.','Most things were made close to home.'],[590,312,'Time for a drink','In the 1840s Kingham had four pubs. It also had a mill for making cider from apples.','How many pubs can you spot today?']]},
-{y:'1855',t:'The railway arrives',art:()=>sky+hedged+ground+stone+cot(420,372,.8)+tree(520,366,.9)+tree(950,374,1.3)+tree(880,360,.9)+rail+at(800,462,1,steam)+platform+sign(310,424,'Chipping Norton','Junction')+[520,548,576].map(x=>at(x,472,1,P('M-11 0V-28L-6-38H6L11-28V0Z','#c5ced6')+P('M3 0V-38H6L11-28V0Z','#8b98a5')+R(-8,-43,16,6,'#8b98a5'))).join('')+man(440,476,'#1c2748',1.2,'#1c2748')+man(470,476,'#a83a4a',1.2),
- c:[[310,362,'A brand new station','Trains first ran past in 1853. The station opened in 1855. It was called Chipping Norton Junction.','A junction is where train lines meet.'],[560,398,'Milk on the move','Trains took fresh milk from Kingham farms to London. Farmers could sell to people far away.','That is one impact of the railway. Impact means the change it made.'],[640,246,'Where did the strips go?','In 1850 the big shared fields were split up. Each farmer now had their own fields.','This change is called enclosure.']]},
-{y:'1912',t:'Schools and a new sign',art:()=>sky+hedged+ground+at(700,232,.62,R(-90,-70,180,70,'#e3bd72')+P('M-100-68L-70-112H70L100-68Z','#7b4a3a')+R(-18,-134,36,64,'#efcf8f')+P('M-24-132L0-166 24-132Z','#7b4a3a')+[-74,-46,32,58].map(i=>R(i,-50,16,26,'#46617d')).join('')+R(-9,-30,18,30,'#5e3a22'))+stone+at(480,398,1,vs)+man(400,430,'#a83a4a',.85)+man(424,434,'#3f6b8f',.8,'#d9a441')+man(560,432,'#5a3f7a',.85)+tree(940,372,1.3)+tree(640,384,.9)+rail+at(960,462,.9,steam)+platform+sign(310,430,'Kingham')+man(420,476,'#1c2748',1.2,'#1c2748'),
- c:[[480,322,'The village school','The new village school opened in September 1912. Children still learn there today.','That is more than 110 years of lessons!'],[310,372,'A new name','In 1909 the station got a new name. Chipping Norton Junction became Kingham.','Old signs and photos are clues about the past.'],[700,148,'School on the hill','Kingham Hill School opened in 1886 with just 12 boys. By 1901 it had 216.','The boys lived there. That made the population go up.']]},
-{y:'Today',t:'Trains, new homes and visitors',art:()=>sky+hedged+ground+stone+[0,1,2].map(i=>cot(640+i*84,380-i*4,.78,['#f3d59a','#e9bd68','#f3d59a'][i],'#9c5b48')).join('')+at(450,396,1,R(-80,-58,160,58,'#efcf8f')+P('M-88-56L-66-92H66L88-56Z','#8d7f73')+P('M-78-34H78L86-16H-86Z','#c22f23')+[-52,0,52].map(i=>P(`M${i-13}-34h26l2 18h-28Z`,'#fffaf0')).join('')+R(-66,-16,40,16,'#46617d')+R(-10,-16,20,16,'#5e3a22')+R(26,-16,40,16,'#46617d'))+man(360,428,'#2a7de1',1)+man(545,428,'#c22f23',1)+man(568,432,'#e08a1e',.9,'#222')+tree(950,374,1.3)+rail+at(900,462,.95,modern)+platform+at(300,470,1,R(-4,-60,8,60,'#5a3a22')+C(0,-78,30,'#2a5fa8')+P('M-12-54L-20-20-6-30 2-16 4-54Z','#2a5fa8')+C(0,-78,22,'#ffe27a')+P('M0-94l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1Z','#c22f23'))+man(560,476,'#5a3f7a',1.2)+man(590,476,'#1f6b3a',1.1,'#d9a441'),
- c:[[300,346,'England’s favourite village','In 2004 a magazine called Country Life picked Kingham. It called it England’s favourite village!','More people heard about Kingham.'],[450,292,'Visitors arrive','People come to see the stone houses, the pubs and the farm shop nearby. Visiting for fun is called tourism.','The Daylesford farm shop opened in 2002.'],[724,302,'More homes','New homes have been built over the years. Many people have moved to Kingham from other places.','Trains still go to Oxford and London.']]}
-];
-const small=matchMedia('(max-width:640px)');let cur=-1;
-const nF=e=>E[e].c.filter((_,i)=>S.found[e+'-'+i]).length,total=()=>E.reduce((a,_,i)=>a+nF(i),0);
-function dots(){const r=small.matches?39:innerWidth<1000?37:29;return E[S.era].c.map((c,i)=>{const f=S.found[S.era+'-'+i];return `<g role="button" tabindex="0" data-c="${i}" aria-label="${f?esc(c[2]):'Clue '+(i+1)}">${f?'':C(c[0],c[1],r,'#fff','class="pulse"')}${C(c[0],c[1],r-6,f?'#1f6b3a':'#c22f23','stroke="#fff" stroke-width="5"')}<text x="${c[0]}" y="${c[1]+9}" text-anchor="middle" font-size="26" font-weight="800" fill="#fff" pointer-events="none">${f?'✓':'?'}</text></g>`}).join('')}
-function travel(fresh){
- $('track').innerHTML=E.map((e,i)=>`<button data-e="${i}" aria-current="${i===S.era}" class="${nF(i)===3?'done':''}">${e.y}</button>`).join('');
- const e=E[S.era],s=$('scene');s.setAttribute('viewBox',small.matches?'205 60 600 460':'0 30 1000 500');
- if(fresh||!$('art'))s.innerHTML=`<g id="art">${e.art()}</g><g id="dots"></g>`;
- $('dots').innerHTML=dots();
- const c=e.c[cur],n=nF(S.era);let h;
- if(c)h=`<h2>${c[2]}</h2><p>${c[3]}</p><p class="word">${c[4]}</p>${sayB(c[2]+'. '+c[3]+' '+c[4])}`;
- else{const t=`Welcome to ${e.y==='Today'?'today':e.y==='1840s'?'the 1840s':e.y}. Find three clues. Tap the red question marks.`;h=`<h2>${e.t}</h2><p>${t}</p>${sayB(e.t+'. '+t)}`}
- if(n===3)h+=S.era<4?`<button class="go" id="next">Travel to ${E[S.era+1].y==='Today'?'today':E[S.era+1].y}</button>`:`<button class="go" data-go="order">Play: What came first?</button>`;
- $('clue').innerHTML=h;
- $('chips').innerHTML=e.c.map((c,i)=>`<button data-c="${i}" aria-pressed="${cur===i}">${S.found[S.era+'-'+i]?c[2]:'Clue '+(i+1)}</button>`).join('')+`<p style="align-self:center;font-weight:600">${total()} of 15 clues found</p>`;
-}
-const setEra=i=>{quiet();S.era=i;cur=-1;save();travel(1);tabs()};
-const pick=i=>{quiet();cur=i;S.found[S.era+'-'+i]=1;save();travel();tabs();$('clue').scrollIntoView({block:'nearest',behavior:'smooth'})};
-$('track').onclick=e=>{const b=e.target.closest('[data-e]');if(b)setEra(+b.dataset.e)};
-for(const i of['scene','chips'])$(i).addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)pick(+b.dataset.c)});
-$('scene').onkeydown=e=>{const b=e.target.closest('[data-c]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const i=+b.dataset.c;pick(i);$('scene').querySelector(`[data-c="${i}"]`).focus()}};
-$('clue').onclick=e=>{if(e.target.id==='next'){setEra(S.era+1);scrollTo({top:0,behavior:'smooth'})}};
-small.onchange=()=>travel(1);
-
-/* ---- order ---- */
-const ic=(vb,c)=>`<svg viewBox="${vb}" aria-hidden="true">${c}</svg>`;
-const O=[['1086','Kingham is written in the Domesday Book',ic('275 425 70 58',P('M284 468L310 456 336 468V446L310 436 284 446Z','#fff6d8','stroke="#7b2d26" stroke-width="4"')+P('M310 436V456','none','stroke="#7b2d26" stroke-width="4"'))],['1850','The big shared fields are split up',ic('0 0 74 62',R(2,4,70,54,'#e8cb62','rx="6"')+R(2,4,34,26,'#86bb58')+R(38,32,34,26,'#a4cc62')+P('M37 4V58M2 31H72','none','stroke="#3f7a35" stroke-width="6" stroke-dasharray="2 6" stroke-linecap="round"'))],['1855','The railway station opens',ic('-195 -115 190 125',steam.replace('class="roll"',''))],['1886','Kingham Hill School opens',ic('-105 -170 210 175',R(-90,-70,180,70,'#e3bd72')+P('M-100-68L-70-112H70L100-68Z','#7b4a3a')+R(-18,-134,36,64,'#efcf8f')+P('M-24-132L0-166 24-132Z','#7b4a3a')+R(-9,-30,18,30,'#5e3a22'))],['1912','The new village school opens',ic('-105 -150 210 155',vs)],['2004','Kingham is called England’s favourite village',ic('-34 -112 68 100',P('M-12-54L-20-16-4-26 4-14 6-54Z','#2a5fa8')+C(0,-78,30,'#2a5fa8')+C(0,-78,22,'#ffe27a')+P('M0-94l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1Z','#c22f23'))]];
-let oh='';
-function order(){if(!S.mix)S.mix=[3,0,5,2,4,1];
- const done=S.order>=6,seq=[...Array(S.order).keys(),...S.mix.filter(i=>i>=S.order)];
- $('cards').innerHTML=seq.map(i=>`<button class="ev ${i<S.order?'right':''}" data-o="${i}">${O[i][2]}<span>${i<S.order?`<small>${O[i][0]}</small>`:''}${O[i][1]}</span></button>`).join('');
- const m=done?'You did it! Putting things in time order is what real historians do.':oh||(S.order?'Yes! Now tap the next oldest.':'Which of these happened first?');
- $('omsg').innerHTML=`<h3>${m}</h3>${sayB(m+' '+(done?'':'The choices are: '+S.mix.filter(i=>i>=S.order).map(i=>O[i][1]).join('. ')+'.'))}${done?'<button class="go" id="again">Play again</button> <button class="go" data-go="rail">Next: The railway</button>':''}`}
-$('cards').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const i=+b.dataset.o;if(i<S.order)return;quiet();
- if(i===S.order){S.order++;oh='';save();order();tabs()}else{oh='Not yet. Something else came before that. Try again!';order();$('cards').querySelector(`[data-o="${i}"]`).classList.add('shake')}};
-$('omsg').onclick=e=>{if(e.target.id==='again'){S.order=0;S.mix=O.map((_,i)=>[Math.random(),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);save();order();tabs()}};
-
-/* ---- people ---- */
-const N=[[1801,428,'In 1801 there were 428 people in Kingham.'],[1861,678,'678 people. That is 250 more. The railway station had opened six years before.'],[1881,617,'617 people. The number dipped a little.'],[1911,876,'876 people! This number counts boys living at Kingham Hill School too.'],[1981,565,'565 people. That is a big drop.'],[2001,969,'969 people! New homes had been built. Some of the people lived at the boarding school.']];
-let ph='';
-function people(){const k=S.ppl;
- $('rows').innerHTML=N.map((r,i)=>`<div class="row"><span>${r[0]}</span>${i<=k?`<svg class="ppl" width="${r[1]/10}%" role="img" aria-label="${r[1]} people"><defs><pattern id="pp${i}" width="5.128%" height="1" viewBox="0 0 20 44" preserveAspectRatio="xMidYMax meet"><circle cx="10" cy="11" r="6" fill="var(--ppl)"/><path d="M3 42V25q7-9 14 0V42Z" fill="var(--ppl)"/></pattern></defs></svg><b>${r[1]}</b>`:i===k+1?'<span class="q">?</span><b></b>':'<span></span><b></b>'}</div>`).join('');
- $('rows').querySelectorAll('.ppl').forEach((s,i)=>{const n=N[i][1]/50;let h='';for(let j=0;j<n;j++){const w=Math.min(1,n-j);h+=`<svg x="${j*20}" width="${20*w}" height="44" viewBox="0 0 ${20*w} 44"><circle cx="10" cy="11" r="6" fill="var(--ppl)"/><path d="M3 42V25q7-9 14 0V42Z" fill="var(--ppl)"/></svg>`}
-  s.setAttribute('viewBox',`0 0 ${n*20} 44`);s.setAttribute('preserveAspectRatio','xMinYMid meet');s.innerHTML=h});
- const last=k>=5,q=last?'':`By ${N[k+1][0]}, did the number go up or down?`,m=(ph?ph+' ':'')+N[k][2];
- $('pmsg').innerHTML=`<p style="margin-top:0">${m}</p>${last?'<p class="word">Up, down, up, down, up! Populations change all the time.</p>':`<h3 style="margin-top:.7rem">${q}</h3>`}${sayB(m+' '+(q||'Up, down, up, down, up! Populations change all the time.'))}${last?'<button class="go" id="pagain">Play again</button> <button class="go" data-go="debate">Next: Big debate</button>':'<div class="sides"><button data-g="1">It went up</button><button data-g="0">It went down</button></div>'}`}
-$('pmsg').onclick=e=>{const g=e.target.dataset.g;if(g!=null){quiet();ph=(N[S.ppl+1][1]>N[S.ppl][1])==(g==='1')?'You got it!':'Good try. It went the other way.';S.ppl++;save();people();tabs()}else if(e.target.id==='pagain'){S.ppl=0;ph='';save();people();tabs()}};
-$('jobs').innerHTML=['Find a building with a date carved on it.','Pick one street. Count the old houses. Count the new houses.','Find an old photo of Kingham. Stand in the same place. What has changed?','Ask someone who has lived here a long time what they remember.'].map((j,i)=>`<label><input type="checkbox" id="job${i}" ${S.jobs[i]?'checked':''}><span>${j}</span></label>`).join('');
-$('jobs').onchange=e=>{S.jobs[e.target.id.slice(3)]=e.target.checked;save()};
-
-/* ---- debate ---- */
-const D=[['Tourism supports almost 31,000 jobs in the Cotswolds.',1],['Cars and coaches can block the small lanes.'],['Visitors spend money in local shops and pubs.'],['Some houses become holiday homes, so there are fewer for local families.'],['There were 23 million day trips to Gloucestershire and West Oxfordshire in 2019.',1],['Busy places can get noisy and have more litter.'],['Visitors learn about our history and want to look after it.'],['Shops that visitors use stay open for local people too.']];
-const low=s=>s.replace(/^(Cars|Visitors|Some|There|Busy|Shops|Tourism)/,x=>x.toLowerCase()).replace(/\.$/,'');
-function debate(){const n=S.deb.length,g=[],b=[];S.deb.forEach((s,i)=>(s==='g'?g:b).push(i));
- const a=Math.max(-14,Math.min(14,(b.length-g.length)*4)),dy=Math.sin(a*Math.PI/180)*200,w=(l,x,c)=>l.map((_,i)=>R(x-46+(i%3)*32,150-Math.floor(i/3)*22,28,20,c,'rx="4"')).join('');
- const pan=(x,l,c,t)=>P(`M${x} 60L${x-70} 170H${x+70}Z`,'none','stroke="var(--line)" stroke-width="3"')+w(l,x,c)+P(`M${x-78} 170H${x+78}Q${x+60} 200 ${x} 200T${x-78} 170Z`,'var(--honey)','stroke="var(--line)" stroke-width="3"')+`<text x="${x}" y="226" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink)">${t}</text>`;
- if(!$('beam'))$('scales').innerHTML=R(314,50,12,186,'var(--line)')+R(270,232,100,12,'var(--line)','rx="6"')+`<g id="beam">${R(112,54,416,12,'var(--line)','rx="6"')}</g><g class="pan" id="pl"></g><g class="pan" id="pr"></g>`+C(320,60,14,'#c22f23');
- $('pl').innerHTML=pan(120,g,'#2a5fa8','Good');$('pr').innerHTML=pan(520,b,'#c22f23','Harmful');
- $('beam').style.transform=`rotate(${a}deg)`;$('pl').style.transform=`translateY(${-dy}px)`;$('pr').style.transform=`translateY(${dy}px)`;
- $('scales').setAttribute('aria-label',`Weighing scales: ${g.length} good, ${b.length} harmful`);
- let h;
- if(n<D.length){const c=D[n],t=(c[1]?'Fact. ':'')+c[0];h=`<p style="margin-top:0;font-size:.88rem">Card ${n+1} of ${D.length}${c[1]?' · <b>Fact</b>':''}</p><h3>${c[0]}</h3>${sayB(t)}<div class="sides"><button data-d="g">Good for the Cotswolds</button><button data-d="b">Harmful to the Cotswolds</button></div>${n?'<button id="undo" style="margin-top:12px">Go back one card</button>':''}`}
- else if(!S.side)h=`<h3>All the cards are on the scales. What do you think?</h3>${sayB('All the cards are on the scales. What do you think?')}<div class="sides"><button data-s="g">Tourism is mostly good</button><button data-s="b">Tourism is mostly harmful</button></div>`;
- else{const A=S.side==='g'?g:b,B=S.side==='g'?b:g,p=(l,r)=>l.length?low(D[l[r%l.length]][0]):'';
-  const L=[`I believe tourism is mostly ${S.side==='g'?'good for':'harmful to'} the Cotswolds.`,A.length?`One reason is that ${p(A,S.r1)}.`:'',B.length?`However, some people say that ${p(B,S.r2)}.`:'','I have thought about both sides, and that is why I made my choice.'].filter(Boolean);
-  h=`<h2>Your speech</h2>${L.map(x=>`<p>${x}</p>`).join('')}${sayB(L.join(' '))}<div class="sides">${A.length>1?'<button id="r1">Change my reason</button>':''}${B.length>1?'<button id="r2">Change the “however”</button>':''}<button id="sw">Switch sides</button><button id="dagain">Start again</button></div><button class="go" data-go="facts">Next: Fact file</button>`}
- $('dmsg').innerHTML=h}
-$('dmsg').onclick=e=>{const t=e.target,d=t.dataset;if(t.closest('.say')||t.tagName!=='BUTTON')return;quiet();
- if(d.go)return;if(d.d)S.deb.push(d.d);else if(d.s)S.side=d.s;else if(t.id==='undo')S.deb.pop();else if(t.id==='r1')S.r1++;else if(t.id==='r2')S.r2++;else if(t.id==='sw'){S.side=S.side==='g'?'b':'g';S.r1=S.r2=0}else if(t.id==='dagain'){S.deb=[];S.side='';S.r1=S.r2=0}
- save();debate();tabs()};
-
-/* ---- railway ---- */
-const W=[['Milk goes to London by train.','a','Farmers could sell milk far away.'],['Kingham has a church.','c','The church was there all along.'],['There is no station near Kingham.','b','The station came in 1855.'],['You can go to London by train.','a','Trains still go there today.'],['Farmers grow crops and keep animals.','c','Farming carried on, but farmers could now sell to more places.'],['Animals are sold at a market by the station.','a','There was a market there every month.'],['The station gives people jobs.','a','In the 1930s more than 30 people worked there.']],BN=[['b','Only before'],['c','Both'],['a','Only after']];
-let rh='';
-function railway(){const n=S.rl;
- $('bins').innerHTML=BN.map(b=>`<div class="panel bin"><h3>${b[1]}</h3>${W.slice(0,n).filter(w=>w[1]===b[0]).map(w=>`<p>${w[0]}</p>`).join('')||'<p>Nothing yet</p>'}</div>`).join('');
- const e='Impact means the change that something makes. The railway changed jobs, travel and what farmers could sell.';
- $('rmsg').innerHTML=n<W.length?`${rh?`<p class="word" style="margin:0 0 .8rem">${rh}</p>`:''}<h2>${W[n][0]}</h2>${sayB(rh+' '+W[n][0]+' Was this true only before the railway, only after, or both?')}<div class="sides">${BN.map(b=>`<button data-w="${b[0]}">${b[1]}</button>`).join('')}</div>`:`<h2>You sorted them all!</h2><p>${e}</p>${sayB(e)}<button class="go" id="ragain">Play again</button>`}
-$('rmsg').onclick=e=>{const w=e.target.dataset.w;if(w){quiet();const c=W[S.rl];if(w===c[1]){rh='Yes! '+c[2];S.rl++}else rh='Not quite. Think about what the trains brought.';save();railway();tabs()}else if(e.target.id==='ragain'){quiet();S.rl=0;rh='';save();railway();tabs()}};
-$('photo').innerHTML=['What can you see? Name five things.','What is still there today?','What has gone?','What is one question you would ask someone in the photo?'].map((j,i)=>`<label><input type="checkbox" id="ph${i}" ${S.ph[i]?'checked':''}><span>${j}</span></label>`).join('')+'<p>You can find old photos at <a href="https://sites.google.com/view/kinghamoldnew/the-railway">Kingham Old and New</a>.</p>';
-$('photo').onchange=e=>{S.ph[e.target.id.slice(2)]=e.target.checked;save()};
-
-/* ---- fact file ---- */
-const tx=(x,y,t,o='')=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="21" font-weight="600" fill="#1c2748" stroke="#fffaf0" stroke-width="5" paint-order="stroke" ${o}>${t}</text>`;
-/* Kingham at 270,290; about 40 units to a mile */
-$('map').innerHTML=R(0,0,560,470,'#b9d99a')+P('M205 0Q225 90 196 170T206 330 330 470','none','stroke="#4a9fce" stroke-width="14" stroke-linecap="round"')+tx(95,425,'Gloucestershire')+tx(455,425,'Oxfordshire')
-+at(270,208,.5,P('M-120 0Q-60-70 0-74T120 0Z','#6fa84f')+P('M0-74Q70-70 120 0H40Q40-40 0-74Z','#548c3b'))+tx(270,232,'Kingham Hill')
-+at(116,150,.5,cot(-50,0,1)+cot(44,6,1))+tx(106,176,'Stow-on-the-Wold')+tx(106,202,'about 5½ miles','font-weight="400"')+at(400,163,.5,cot(-50,0,1)+cot(44,6,1))+tx(450,190,'Chipping Norton')+tx(450,216,'about 4½ miles','font-weight="400"')
-+at(290,316,.5,church(0,0,1)+cot(-110,4,1))+tx(290,346,'Kingham','style="font-size:27px;font-weight:800"')
-+C(236,362,10,'#c22f23','stroke="#fffaf0" stroke-width="4"')+tx(300,384,'Station')+tx(108,290,'River Evenlode')
-+at(505,60,1,C(0,0,34,'#fffaf0','stroke="#1c2748" stroke-width="3"')+P('M0-28L10 4H-10Z','#c22f23')+P('M0 28L10 4H-10Z','#1c2748'))+tx(505,118,'North');
-const F=[['The River Evenlode','n','It flows along the edge of Kingham parish.'],['The church','h','People built it out of stone.'],['Kingham Hill','n','It is about 200 metres high.'],['The railway station','h','People built it in 1855.'],['The Swail Brook','n','A brook is a small stream.'],['The village shop','h','People built it and people run it.'],['Stone houses','h','The stone is natural, but people built the houses.']];
-let fh='';
-function facts(){const n=S.fs;let h;
- if(n<F.length){const q=`${F[n][0]}. Is it natural or made by people?`;h=(fh?`<p class="word" style="margin:0 0 .8rem">${fh}</p>`:'<p style="margin:0 0 .8rem">Natural things are called physical features. Things made by people are called human features.</p>')+`<h2>${F[n][0]}</h2><p>Is it natural or made by people?</p>${sayB((fh||'Natural things are called physical features. Things made by people are called human features.')+' '+q)}<div class="sides"><button data-f="n">Natural</button><button data-f="h">Made by people</button></div>`}
- else{const l=k=>F.filter(f=>f[1]===k).map(f=>f[0]).join(', ')+'.',L=[['Where is it?','Kingham is a village in Oxfordshire. It is close to Gloucestershire.'],['Natural features',l('n')],['Human features',l('h')],['What does the name mean?','The home of Cæga and his people.'],['How many people?','969 people were counted in 2001.'],['Wow fact','In 2004 a magazine called it England’s favourite village.']];
- h=`<h2>Kingham fact file</h2>${L.map(x=>`<h3 style="margin-top:.8rem">${x[0]}</h3><p style="margin-top:.1rem">${x[1]}</p>`).join('')}<p class="word">What would you add? Draw your favourite place in Kingham.</p>${sayB('Kingham fact file. '+L.map(x=>x.join(' ')).join(' '))}<button class="go" id="fagain">Play again</button>`}
- $('fmsg').innerHTML=h}
-$('fmsg').onclick=e=>{const f=e.target.dataset.f;if(f){quiet();const c=F[S.fs];if(f===c[1]){fh='Yes! '+c[2];S.fs++}else fh='Not quite. Think: who or what made it?';save();facts();tabs()}else if(e.target.id==='fagain'){quiet();S.fs=0;fh='';save();facts();tabs()}};
-
-/* ---- shell ---- */
-const V=['travel','order','rail','later','people','debate','facts'],fin={travel:()=>total()===15,order:()=>S.order>=6,people:()=>S.ppl>=5,debate:()=>!!S.side,facts:()=>S.fs>=F.length,rail:()=>S.rl>=W.length,later:()=>fin.people()&&fin.debate()&&fin.facts()};
-function tabs(){tell({t:'done',k:K,d:Object.fromEntries(Object.keys(fin).map(k=>[k,!!fin[k]()]))});document.querySelectorAll('nav button').forEach(b=>{b.setAttribute('aria-current',b.dataset.v===(['people','debate','facts'].includes(S.view)?'later':S.view));b.classList.toggle('done',fin[b.dataset.v]())})}
-function show(v){quiet();S.view=v;save();V.forEach(x=>$('s-'+x).hidden=x!==v);tabs()}
-const go=v=>tell({t:'go',k:K,v});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-v],[data-go]');if(b)go(b.dataset.v||b.dataset.go)});
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(V.includes(h))show(h)});
-const TT=['','blue','pink','straw','night'];
-function look(){document.documentElement.toggleAttribute('data-big',!!S.big);$('big').setAttribute('aria-pressed',!!S.big);S.tint?document.documentElement.dataset.tint=S.tint:delete document.documentElement.dataset.tint}
-$('big').onclick=()=>{S.big=S.big?0:1;save();look()};
-$('tint').onclick=()=>{S.tint=TT[(TT.indexOf(S.tint)+1)%5];save();look()};
-$('reset').onclick=()=>{Object.assign(S,{found:{},era:0,order:0,mix:null,ppl:0,jobs:{},deb:[],side:'',r1:0,r2:0,fs:0,rl:0,ph:{}});rh='';fh='';cur=-1;ph=oh='';document.querySelectorAll('#jobs input,#photo input').forEach(i=>i.checked=false);save();travel(1);draw();go('travel')};
-function draw(){travel();order();people();debate();facts();railway()}
-look();travel(1);draw();show(V.includes(location.hash.slice(1))?location.hash.slice(1):S.view);
-new ResizeObserver(()=>tell({t:'size',h:Math.ceil(document.body.getBoundingClientRect().height)})).observe(document.body);
+  let say2 = function(b) {
+    const was = on === b;
+    quiet();
+    if (was) return;
+    on = b;
+    b.classList.add("on");
+    tell({ t: "say", text: b.dataset.say, lang: b.dataset.lang || "en" });
+  }, dots2 = function() {
+    const r = small.matches ? 39 : innerWidth < 1e3 ? 37 : 29;
+    return E[S.era].c.map((c, i) => {
+      const f = S.found[S.era + "-" + i];
+      return '<g role="button" tabindex="0" data-c="'.concat(i, '" aria-label="').concat(f ? esc(c[2]) : "Clue " + (i + 1), '">').concat(f ? "" : C(c[0], c[1], r, "#fff", 'class="pulse"')).concat(C(c[0], c[1], r - 6, f ? "#1f6b3a" : "#c22f23", 'stroke="#fff" stroke-width="5"'), '<text x="').concat(c[0], '" y="').concat(c[1] + 9, '" text-anchor="middle" font-size="26" font-weight="800" fill="#fff" pointer-events="none">').concat(f ? "✓" : "?", "</text></g>");
+    }).join("");
+  }, travel2 = function(fresh) {
+    $("track").innerHTML = E.map((e2, i) => '<button data-e="'.concat(i, '" aria-current="').concat(i === S.era, '" class="').concat(nF(i) === 3 ? "done" : "", '">').concat(e2.y, "</button>")).join("");
+    const e = E[S.era], s = $("scene");
+    s.setAttribute("viewBox", small.matches ? "205 60 600 460" : "0 30 1000 500");
+    if (fresh || !$("art")) s.innerHTML = '<g id="art">'.concat(e.art(), '</g><g id="dots"></g>');
+    $("dots").innerHTML = dots2();
+    const c = e.c[cur], n = nF(S.era);
+    let h;
+    if (c) h = "<h2>".concat(c[2], "</h2><p>").concat(c[3], '</p><p class="word">').concat(c[4], "</p>").concat(sayB(c[2] + ". " + c[3] + " " + c[4]));
+    else {
+      const t = "Welcome to ".concat(e.y === "Today" ? "today" : e.y === "1840s" ? "the 1840s" : e.y, ". Find three clues. Tap the red question marks.");
+      h = "<h2>".concat(e.t, "</h2><p>").concat(t, "</p>").concat(sayB(e.t + ". " + t));
+    }
+    if (n === 3) h += S.era < 4 ? '<button class="go" id="next">Travel to '.concat(E[S.era + 1].y === "Today" ? "today" : E[S.era + 1].y, "</button>") : '<button class="go" data-go="order">Play: What came first?</button>';
+    $("clue").innerHTML = h;
+    $("chips").innerHTML = e.c.map((c2, i) => '<button data-c="'.concat(i, '" aria-pressed="').concat(cur === i, '">').concat(S.found[S.era + "-" + i] ? c2[2] : "Clue " + (i + 1), "</button>")).join("") + '<p style="align-self:center;font-weight:600">'.concat(total(), " of 15 clues found</p>");
+  }, order2 = function() {
+    if (!S.mix) S.mix = [3, 0, 5, 2, 4, 1];
+    const done = S.order >= 6, seq = [...Array(S.order).keys(), ...S.mix.filter((i) => i >= S.order)];
+    $("cards").innerHTML = seq.map((i) => '<button class="ev '.concat(i < S.order ? "right" : "", '" data-o="').concat(i, '">').concat(O[i][2], "<span>").concat(i < S.order ? "<small>".concat(O[i][0], "</small>") : "").concat(O[i][1], "</span></button>")).join("");
+    const m = done ? "You did it! Putting things in time order is what real historians do." : oh || (S.order ? "Yes! Now tap the next oldest." : "Which of these happened first?");
+    $("omsg").innerHTML = "<h3>".concat(m, "</h3>").concat(sayB(m + " " + (done ? "" : "The choices are: " + S.mix.filter((i) => i >= S.order).map((i) => O[i][1]).join(". ") + "."))).concat(done ? '<button class="go" id="again">Play again</button> <button class="go" data-go="rail">Next: The railway</button>' : "");
+  }, people2 = function() {
+    const k = S.ppl;
+    $("rows").innerHTML = N.map((r, i) => '<div class="row"><span>'.concat(r[0], "</span>").concat(i <= k ? '<svg class="ppl" width="'.concat(r[1] / 10, '%" role="img" aria-label="').concat(r[1], ' people"><defs><pattern id="pp').concat(i, '" width="5.128%" height="1" viewBox="0 0 20 44" preserveAspectRatio="xMidYMax meet"><circle cx="10" cy="11" r="6" fill="var(--ppl)"/><path d="M3 42V25q7-9 14 0V42Z" fill="var(--ppl)"/></pattern></defs></svg><b>').concat(r[1], "</b>") : i === k + 1 ? '<span class="q">?</span><b></b>' : "<span></span><b></b>", "</div>")).join("");
+    $("rows").querySelectorAll(".ppl").forEach((s, i) => {
+      const n = N[i][1] / 50;
+      let h = "";
+      for (let j = 0; j < n; j++) {
+        const w = Math.min(1, n - j);
+        h += '<svg x="'.concat(j * 20, '" width="').concat(20 * w, '" height="44" viewBox="0 0 ').concat(20 * w, ' 44"><circle cx="10" cy="11" r="6" fill="var(--ppl)"/><path d="M3 42V25q7-9 14 0V42Z" fill="var(--ppl)"/></svg>');
+      }
+      s.setAttribute("viewBox", "0 0 ".concat(n * 20, " 44"));
+      s.setAttribute("preserveAspectRatio", "xMinYMid meet");
+      s.innerHTML = h;
+    });
+    const last = k >= 5, q = last ? "" : "By ".concat(N[k + 1][0], ", did the number go up or down?"), m = (ph ? ph + " " : "") + N[k][2];
+    $("pmsg").innerHTML = '<p style="margin-top:0">'.concat(m, "</p>").concat(last ? '<p class="word">Up, down, up, down, up! Populations change all the time.</p>' : '<h3 style="margin-top:.7rem">'.concat(q, "</h3>")).concat(sayB(m + " " + (q || "Up, down, up, down, up! Populations change all the time."))).concat(last ? '<button class="go" id="pagain">Play again</button> <button class="go" data-go="debate">Next: Big debate</button>' : '<div class="sides"><button data-g="1">It went up</button><button data-g="0">It went down</button></div>');
+  }, debate2 = function() {
+    const n = S.deb.length, g = [], b = [];
+    S.deb.forEach((s, i) => (s === "g" ? g : b).push(i));
+    const a = Math.max(-14, Math.min(14, (b.length - g.length) * 4)), dy = Math.sin(a * Math.PI / 180) * 200, w = (l, x, c) => l.map((_, i) => R(x - 46 + i % 3 * 32, 150 - Math.floor(i / 3) * 22, 28, 20, c, 'rx="4"')).join("");
+    const pan = (x, l, c, t) => P("M".concat(x, " 60L").concat(x - 70, " 170H").concat(x + 70, "Z"), "none", 'stroke="var(--line)" stroke-width="3"') + w(l, x, c) + P("M".concat(x - 78, " 170H").concat(x + 78, "Q").concat(x + 60, " 200 ").concat(x, " 200T").concat(x - 78, " 170Z"), "var(--honey)", 'stroke="var(--line)" stroke-width="3"') + '<text x="'.concat(x, '" y="226" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink)">').concat(t, "</text>");
+    if (!$("beam")) $("scales").innerHTML = R(314, 50, 12, 186, "var(--line)") + R(270, 232, 100, 12, "var(--line)", 'rx="6"') + '<g id="beam">'.concat(R(112, 54, 416, 12, "var(--line)", 'rx="6"'), '</g><g class="pan" id="pl"></g><g class="pan" id="pr"></g>') + C(320, 60, 14, "#c22f23");
+    $("pl").innerHTML = pan(120, g, "#2a5fa8", "Good");
+    $("pr").innerHTML = pan(520, b, "#c22f23", "Harmful");
+    $("beam").style.transform = "rotate(".concat(a, "deg)");
+    $("pl").style.transform = "translateY(".concat(-dy, "px)");
+    $("pr").style.transform = "translateY(".concat(dy, "px)");
+    $("scales").setAttribute("aria-label", "Weighing scales: ".concat(g.length, " good, ").concat(b.length, " harmful"));
+    let h;
+    if (n < D.length) {
+      const c = D[n], t = (c[1] ? "Fact. " : "") + c[0];
+      h = '<p style="margin-top:0;font-size:.88rem">Card '.concat(n + 1, " of ").concat(D.length).concat(c[1] ? " · <b>Fact</b>" : "", "</p><h3>").concat(c[0], "</h3>").concat(sayB(t), '<div class="sides"><button data-d="g">Good for the Cotswolds</button><button data-d="b">Harmful to the Cotswolds</button></div>').concat(n ? '<button id="undo" style="margin-top:12px">Go back one card</button>' : "");
+    } else if (!S.side) h = "<h3>All the cards are on the scales. What do you think?</h3>".concat(sayB("All the cards are on the scales. What do you think?"), '<div class="sides"><button data-s="g">Tourism is mostly good</button><button data-s="b">Tourism is mostly harmful</button></div>');
+    else {
+      const A = S.side === "g" ? g : b, B = S.side === "g" ? b : g, p = (l, r) => l.length ? low(D[l[r % l.length]][0]) : "";
+      const L = ["I believe tourism is mostly ".concat(S.side === "g" ? "good for" : "harmful to", " the Cotswolds."), A.length ? "One reason is that ".concat(p(A, S.r1), ".") : "", B.length ? "However, some people say that ".concat(p(B, S.r2), ".") : "", "I have thought about both sides, and that is why I made my choice."].filter(Boolean);
+      h = "<h2>Your speech</h2>".concat(L.map((x) => "<p>".concat(x, "</p>")).join("")).concat(sayB(L.join(" ")), '<div class="sides">').concat(A.length > 1 ? '<button id="r1">Change my reason</button>' : "").concat(B.length > 1 ? '<button id="r2">Change the “however”</button>' : "", '<button id="sw">Switch sides</button><button id="dagain">Start again</button></div><button class="go" data-go="facts">Next: Fact file</button>');
+    }
+    $("dmsg").innerHTML = h;
+  }, railway2 = function() {
+    const n = S.rl;
+    $("bins").innerHTML = BN.map((b) => '<div class="panel bin"><h3>'.concat(b[1], "</h3>").concat(W.slice(0, n).filter((w) => w[1] === b[0]).map((w) => "<p>".concat(w[0], "</p>")).join("") || "<p>Nothing yet</p>", "</div>")).join("");
+    const e = "Impact means the change that something makes. The railway changed jobs, travel and what farmers could sell.";
+    $("rmsg").innerHTML = n < W.length ? "".concat(rh ? '<p class="word" style="margin:0 0 .8rem">'.concat(rh, "</p>") : "", "<h2>").concat(W[n][0], "</h2>").concat(sayB(rh + " " + W[n][0] + " Was this true only before the railway, only after, or both?"), '<div class="sides">').concat(BN.map((b) => '<button data-w="'.concat(b[0], '">').concat(b[1], "</button>")).join(""), "</div>") : "<h2>You sorted them all!</h2><p>".concat(e, "</p>").concat(sayB(e), '<button class="go" id="ragain">Play again</button>');
+  }, facts2 = function() {
+    const n = S.fs;
+    let h;
+    if (n < F.length) {
+      const q = "".concat(F[n][0], ". Is it natural or made by people?");
+      h = (fh ? '<p class="word" style="margin:0 0 .8rem">'.concat(fh, "</p>") : '<p style="margin:0 0 .8rem">Natural things are called physical features. Things made by people are called human features.</p>') + "<h2>".concat(F[n][0], "</h2><p>Is it natural or made by people?</p>").concat(sayB((fh || "Natural things are called physical features. Things made by people are called human features.") + " " + q), '<div class="sides"><button data-f="n">Natural</button><button data-f="h">Made by people</button></div>');
+    } else {
+      const l = (k) => F.filter((f) => f[1] === k).map((f) => f[0]).join(", ") + ".", L = [["Where is it?", "Kingham is a village in Oxfordshire. It is close to Gloucestershire."], ["Natural features", l("n")], ["Human features", l("h")], ["What does the name mean?", "The home of Cæga and his people."], ["How many people?", "969 people were counted in 2001."], ["Wow fact", "In 2004 a magazine called it England’s favourite village."]];
+      h = "<h2>Kingham fact file</h2>".concat(L.map((x) => '<h3 style="margin-top:.8rem">'.concat(x[0], '</h3><p style="margin-top:.1rem">').concat(x[1], "</p>")).join(""), '<p class="word">What would you add? Draw your favourite place in Kingham.</p>').concat(sayB("Kingham fact file. " + L.map((x) => x.join(" ")).join(" ")), '<button class="go" id="fagain">Play again</button>');
+    }
+    $("fmsg").innerHTML = h;
+  }, tabs2 = function() {
+    tell({ t: "done", k: K, d: Object.fromEntries(Object.keys(fin).map((k) => [k, !!fin[k]()])) });
+    document.querySelectorAll("nav button").forEach((b) => {
+      b.setAttribute("aria-current", b.dataset.v === (["people", "debate", "facts"].includes(S.view) ? "later" : S.view));
+      b.classList.toggle("done", fin[b.dataset.v]());
+    });
+  }, show2 = function(v) {
+    quiet();
+    S.view = v;
+    save();
+    V.forEach((x) => $("s-" + x).hidden = x !== v);
+    tabs2();
+  }, look2 = function() {
+    document.documentElement.toggleAttribute("data-big", !!S.big);
+    $("big").setAttribute("aria-pressed", !!S.big);
+    S.tint ? document.documentElement.dataset.tint = S.tint : delete document.documentElement.dataset.tint;
+  }, draw2 = function() {
+    travel2();
+    order2();
+    people2();
+    debate2();
+    facts2();
+    railway2();
+  };
+  var say = say2, dots = dots2, travel = travel2, order = order2, people = people2, debate = debate2, railway = railway2, facts = facts2, tabs = tabs2, show = show2, look = look2, draw = draw2;
+  const $ = (i) => document.getElementById(i), K = "kingham-tm-1";
+  let S = { found: {}, era: 0, order: 0, mix: null, ppl: 0, jobs: {}, deb: [], side: "", r1: 0, r2: 0, fs: 0, rl: 0, ph: {}, big: 0, tint: "", view: "travel" };
+  try {
+    Object.assign(S, JSON.parse(localStorage.getItem(K) || "{}"));
+  } catch (e) {
+  }
+  const tell = (m) => parent.postMessage(__spreadValues({ app: "mix" }, m), "*");
+  try {
+    const p = JSON.parse(name || "null");
+    if ((p == null ? void 0 : p.big) != null) Object.assign(S, p);
+  } catch (e) {
+  }
+  const save = () => {
+    tell({ t: "state", k: K, s: S });
+    try {
+      localStorage.setItem(K, JSON.stringify(S));
+    } catch (e) {
+    }
+  };
+  let T = null, on = null;
+  const quiet = () => {
+    if (on) tell({ t: "quiet" });
+    on == null ? void 0 : on.classList.remove("on");
+    on = null;
+  };
+  addEventListener("message", (e) => {
+    var _a;
+    if (e.source === parent && ((_a = e.data) == null ? void 0 : _a.t) === "said") {
+      on == null ? void 0 : on.classList.remove("on");
+      on = null;
+    }
+  });
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  const sayB = (t) => true ? '<button class="say" data-say="'.concat(esc(t), '">Read to me</button>') : "";
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".say");
+    if (b) say2(b);
+  });
+  const R = (x, y, w, h, f, o = "") => '<rect x="'.concat(x, '" y="').concat(y, '" width="').concat(w, '" height="').concat(h, '" fill="').concat(f, '" ').concat(o, "/>");
+  const P = (d, f, o = "") => '<path d="'.concat(d, '" fill="').concat(f, '" ').concat(o, "/>");
+  const C = (x, y, r, f, o = "") => '<circle cx="'.concat(x, '" cy="').concat(y, '" r="').concat(r, '" fill="').concat(f, '" ').concat(o, "/>");
+  const at = (x, y, s, c) => '<g transform="translate('.concat(x, " ").concat(y, ") scale(").concat(s, ')">').concat(c, "</g>");
+  const hut = (x, y, s = 1) => at(x, y, s, R(-34, -30, 68, 30, "#d9b27c") + R(14, -30, 20, 30, "#b98d58") + P("M-46-26Q-26-74 0-76 26-74 46-26Z", "#c79a3e") + P("M0-76Q26-74 46-26L22-26Q18-60 0-76Z", "#9c7429") + R(-9, -22, 18, 22, "#4d3520"));
+  const cot = (x, y, s = 1, w = "#eec878", r = "#8d7f73") => at(x, y, s, R(-44, -46, 88, 46, w) + R(24, -46, 20, 46, "#000", 'opacity=".13"') + R(22, -94, 14, 30, w) + P("M-52-44L-36-80H36L52-44Z", r) + P("M36-80L52-44H26L18-80Z", "#000", 'opacity=".14"') + R(-8, -26, 16, 26, "#7b2d26") + R(-34, -34, 16, 14, "#fff6d8", 'stroke="#6b5a3a" stroke-width="2"') + R(18, -34, 16, 14, "#fff6d8", 'stroke="#6b5a3a" stroke-width="2"'));
+  const church = (x, y, s = 1) => at(x, y, s, R(-10, -62, 110, 62, "#e6c583") + P("M-16-60L0-92H94L108-60Z", "#86796e") + R(-54, -132, 48, 132, "#efcf8f") + R(-20, -132, 14, 132, "#000", 'opacity=".13"') + P("M-58-130v-16h12v8h9v-8h13v8h9v-8h13v16Z", "#efcf8f") + [14, 44, 74].map((i) => P("M".concat(i, " -12v-22q8-14 16 0v22Z"), "#46617d")).join("") + P("M-38-90v-16q8-12 16 0v16Z", "#46617d") + P("M-40 0v-24q10-16 20 0v24Z", "#6a3a25"));
+  const tree = (x, y, s = 1) => at(x, y, s, R(-5, -30, 10, 30, "#70482b") + C(0, -56, 32, "#4d8f3c") + C(-20, -42, 20, "#4d8f3c") + C(12, -66, 18, "#74b44f") + P("M8-28Q40-34 31-64Q22-38 0-28Z", "#35702f"));
+  const man = (x, y, c, s = 1, h = "#6b4326") => at(x, y, s, P("M-9 0L-10-34Q0-44 10-34L9 0H2V-14H-2V0Z", c) + C(0, -46, 9, "#eab68c") + P("M-9-47Q0-64 9-47Z", h));
+  const mill = (x, y, s, dead) => at(x, y, s, R(-50, -84, 100, 84, "#e3bd72") + R(28, -84, 22, 84, "#000", 'opacity=".13"') + P("M-60-82L0-128 60-82Z", "#86796e") + R(-32, -64, 18, 20, dead ? "#5b4b3c" : "#fff6d8") + R(4, -64, 18, 20, dead ? "#5b4b3c" : "#fff6d8") + R(-20, -34, 22, 34, "#5e3a22") + (dead ? "" : C(66, -22, 38, "none", 'stroke="#5e3a22" stroke-width="9"') + [0, 45, 90, 135].map((a) => '<path d="M66-62V18" stroke="#5e3a22" stroke-width="6" transform="rotate('.concat(a, ' 66 -22)"/>')).join("")));
+  const steam = '<g class="roll">'.concat(C(-30, -150, 20, "#fff", 'opacity=".9"') + C(-64, -166, 27, "#fff", 'opacity=".75"') + C(-108, -176, 34, "#fff", 'opacity=".5"')).concat(R(-330, -74, 130, 56, "#7c3b22") + R(-338, -82, 146, 10, "#40251a") + [-314, -276, -238].map((i) => R(i, -62, 26, 22, "#ffe9ab")).join("")).concat(R(-180, -84, 64, 66, "#1f5136") + R(-188, -92, 80, 10, "#12331f") + R(-164, -74, 30, 24, "#ffe9ab") + R(-118, -66, 104, 44, "#2b6b47") + R(-118, -66, 104, 12, "#4b9268") + R(-46, -104, 16, 40, "#12331f") + R(-52, -110, 28, 10, "#c99a2e") + C(-84, -70, 11, "#c99a2e") + R(-190, -22, 182, 10, "#a02a20")).concat([-306, -226, -164, -108, -68, -30].map((i) => C(i, -10, i > -190 ? 15 : 12, "#222b3a") + C(i, -10, 5, "#c99a2e")).join(""), "</g>");
+  const modern = '<g class="roll">'.concat(P("M-420-76H-40Q0-70 12-20V-12H-420Z", "#1d5a43") + R(-420, -24, 428, 10, "#e9e6dc") + [-400, -350, -300, -250, -200, -150, -100].map((i) => R(i, -64, 38, 24, "#cfe8f4")).join("") + P("M-44-64H-26Q-8-58-4-40H-44Z", "#cfe8f4") + [-370, -330, -90, -50].map((i) => C(i, -8, 10, "#222b3a")).join(""), "</g>");
+  const vs = R(-90, -62, 180, 62, "#efcf8f") + R(60, -62, 30, 62, "#000", 'opacity=".12"') + P("M-100-60L-72-104H72L100-60Z", "#8d7f73") + P("M-46-60L-20-108 6-60Z", "#efcf8f") + R(-32, -62, 24, 34, "#46617d") + R(40, -128, 20, 26, "#efcf8f") + P("M34-126L50-146 66-126Z", "#8d7f73") + C(50, -114, 6, "#c99a2e") + [-80, 20, 44].map((i) => R(i, -46, 18, 26, "#46617d")).join("") + R(-6, -28, 18, 28, "#7b2d26");
+  const rail = R(0, 452, 1e3, 16, "#a89a86") + Array.from({ length: 42 }, (_, i) => R(i * 24, 455, 12, 12, "#6b4a30")).join("") + R(0, 452, 1e3, 4, "#4f5866") + R(0, 464, 1e3, 4, "#4f5866");
+  const sign = (x, y, a, b) => {
+    const w = Math.max(a.length, (b || "").length) * 11 + 26;
+    return R(x - w / 2 + 8, y, 7, 54, "#5a3a22") + R(x + w / 2 - 15, y, 7, 54, "#5a3a22") + R(x - w / 2, y - 34, w, b ? 54 : 36, "#fffaf0", 'stroke="#1c2748" stroke-width="4" rx="4"') + '<text x="'.concat(x, '" y="').concat(y - 10, '" text-anchor="middle" font-size="19" font-weight="800" fill="#1c2748">').concat(a, "</text>") + (b ? '<text x="'.concat(x, '" y="').concat(y + 12, '" text-anchor="middle" font-size="19" font-weight="800" fill="#1c2748">').concat(b, "</text>") : "");
+  };
+  const platform = R(180, 470, 440, 34, "#c9b48c") + R(180, 470, 440, 7, "#f3e3bb");
+  const sky = '<defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="#79c1e8"/><stop offset="1" stop-color="#e2f1df"/></linearGradient><clipPath id="hl"><path d="M0 250Q260 170 520 220T1000 190V360H0Z"/></clipPath></defs>' + R(0, 0, 1e3, 560, "url(#sk)") + C(820, 78, 38, "#ffe27a") + P("M120 90q8-28 38-20 18-26 44-4 30-4 28 24Z", "#fff", 'opacity=".9"') + P("M560 66q8-22 30-16 16-20 36-2 24-2 22 18Z", "#fff", 'opacity=".8"') + P("M0 210Q180 130 420 180T1000 130V300H0Z", "#a9cfa0") + P("M0 250Q260 170 520 220T1000 190V360H0Z", "#8fc070");
+  const strips = '<g clip-path="url(#hl)">'.concat(Array.from({ length: 26 }, (_, i) => P("M".concat(i * 42 - 40, " 370L").concat(i * 30 + 120, " 160h30L").concat(i * 42 + 2, " 370Z"), ["#e7c556", "#9cc65c", "#c79a55", "#d8d36a"][i % 4])).join(""), "</g>");
+  const hedged = '<g clip-path="url(#hl)">'.concat(P("M0 150H300L260 370H0Z", "#a4cc62") + P("M300 150H560L590 370H260Z", "#e8cb62") + P("M560 150H790L850 370H590Z", "#86bb58") + P("M790 150H1000V370H850Z", "#c9d468"), '<g fill="none" stroke="#3f7a35" stroke-width="9" stroke-linecap="round" stroke-dasharray="3 9"><path d="M300 150L260 370M560 150L590 370M790 150L850 370M0 290Q300 250 580 282T1000 262"/></g></g>');
+  const ground = P("M0 330Q300 300 560 326T1000 310V560H0Z", "#79b455");
+  const water = P("M1000 400Q840 408 770 446T560 520 400 560H1000Z", "#4a9fce") + P("M1000 424Q880 440 830 482T640 528 560 560H640Q720 540 860 500T1000 450Z", "#8fcbe8");
+  const far = [hut(130, 372, 0.8), hut(60, 400, 1)].join("");
+  const stone = cot(64, 396, 1) + cot(168, 382, 0.86, "#e9bd68") + church(260, 376, 0.82) + tree(12, 420, 1.1);
+  const E = [
+    {
+      y: "1086",
+      t: "A tiny village of huts",
+      art: () => sky + strips + ground + water + far + hut(250, 364, 0.8) + hut(350, 372, 0.95) + hut(470, 362, 0.8) + tree(560, 370, 0.9) + tree(930, 360, 1.2) + tree(20, 460, 1.3) + mill(690, 452, 0.95) + R(265, 470, 90, 8, "#6a4022") + R(272, 478, 8, 34, "#6a4022") + R(340, 478, 8, 34, "#6a4022") + man(246, 512, "#5a3f7a", 1.5, "#3b2a1c") + P("M284 468L310 456 336 468V446L310 436 284 446Z", "#fff6d8", 'stroke="#7b2d26" stroke-width="4"') + man(420, 440, "#a5502c", 1.1) + man(446, 444, "#3f6b8f", 0.9, "#d9a441") + man(560, 452, "#7a6a2f", 1.1),
+      c: [[310, 424, "A very big book", "In 1086 the king wanted to know who lived where. His helpers wrote it all in the Domesday Book. Kingham is in it!", "The book lists at least 33 homes in Kingham."], [470, 322, "What’s in a name?", "Kingham is a very old name. It means the home of Cæga and his people.", "“Ham” is an old word for home."], [690, 372, "The watermill", "The water turned a big wheel. The wheel turned heavy stones. The stones crushed grain to make flour.", "Kingham had a watermill by 1086."]]
+    },
+    {
+      y: "1840s",
+      t: "Farms, pubs and busy hands",
+      art: () => sky + strips + ground + water + stone + cot(420, 376, 0.9) + cot(530, 384, 1, "#e9bd68") + tree(630, 376, 1) + tree(940, 364, 1.3) + mill(710, 456, 0.9) + man(610, 300, "#3f6b8f", 0.8) + P("M636 298v-18h34l12-14 8 8-8 10v14h-5v-10h-30v10Z", "#7a4a2a") + R(300, 462, 96, 42, "#e6c583") + [0, 1, 2].map((i) => R(300, 462 + i * 14, 96, 2, "#a88446")).join("") + [24, 60].map((i) => R(300 + i, 462, 2, 42, "#a88446")).join("") + R(330, 448, 40, 14, "#efcf8f") + man(284, 506, "#8b5a2b", 1.4) + man(416, 506, "#4b6b52", 1.4) + R(576, 336, 6, 54, "#5a3a22") + R(560, 330, 42, 34, "#c22f23", 'stroke="#fff6d8" stroke-width="3"') + P("M572 338h16v18h-16Zm16 4h7v9h-7", "#ffe08a"),
+      c: [[660, 246, "Stripy fields", "Farmers shared huge open fields. Each farmer had long strips of land to grow crops.", "These are called open fields."], [348, 424, "Building with stone", "In 1841, seven stone workers lived in Kingham. They are called masons. Others made shoes, clothes and bread.", "Most things were made close to home."], [590, 312, "Time for a drink", "In the 1840s Kingham had four pubs. It also had a mill for making cider from apples.", "How many pubs can you spot today?"]]
+    },
+    {
+      y: "1855",
+      t: "The railway arrives",
+      art: () => sky + hedged + ground + stone + cot(420, 372, 0.8) + tree(520, 366, 0.9) + tree(950, 374, 1.3) + tree(880, 360, 0.9) + rail + at(800, 462, 1, steam) + platform + sign(310, 424, "Chipping Norton", "Junction") + [520, 548, 576].map((x) => at(x, 472, 1, P("M-11 0V-28L-6-38H6L11-28V0Z", "#c5ced6") + P("M3 0V-38H6L11-28V0Z", "#8b98a5") + R(-8, -43, 16, 6, "#8b98a5"))).join("") + man(440, 476, "#1c2748", 1.2, "#1c2748") + man(470, 476, "#a83a4a", 1.2),
+      c: [[310, 362, "A brand new station", "Trains first ran past in 1853. The station opened in 1855. It was called Chipping Norton Junction.", "A junction is where train lines meet."], [560, 398, "Milk on the move", "Trains took fresh milk from Kingham farms to London. Farmers could sell to people far away.", "That is one impact of the railway. Impact means the change it made."], [640, 246, "Where did the strips go?", "In 1850 the big shared fields were split up. Each farmer now had their own fields.", "This change is called enclosure."]]
+    },
+    {
+      y: "1912",
+      t: "Schools and a new sign",
+      art: () => sky + hedged + ground + at(700, 232, 0.62, R(-90, -70, 180, 70, "#e3bd72") + P("M-100-68L-70-112H70L100-68Z", "#7b4a3a") + R(-18, -134, 36, 64, "#efcf8f") + P("M-24-132L0-166 24-132Z", "#7b4a3a") + [-74, -46, 32, 58].map((i) => R(i, -50, 16, 26, "#46617d")).join("") + R(-9, -30, 18, 30, "#5e3a22")) + stone + at(480, 398, 1, vs) + man(400, 430, "#a83a4a", 0.85) + man(424, 434, "#3f6b8f", 0.8, "#d9a441") + man(560, 432, "#5a3f7a", 0.85) + tree(940, 372, 1.3) + tree(640, 384, 0.9) + rail + at(960, 462, 0.9, steam) + platform + sign(310, 430, "Kingham") + man(420, 476, "#1c2748", 1.2, "#1c2748"),
+      c: [[480, 322, "The village school", "The new village school opened in September 1912. Children still learn there today.", "That is more than 110 years of lessons!"], [310, 372, "A new name", "In 1909 the station got a new name. Chipping Norton Junction became Kingham.", "Old signs and photos are clues about the past."], [700, 148, "School on the hill", "Kingham Hill School opened in 1886 with just 12 boys. By 1901 it had 216.", "The boys lived there. That made the population go up."]]
+    },
+    {
+      y: "Today",
+      t: "Trains, new homes and visitors",
+      art: () => sky + hedged + ground + stone + [0, 1, 2].map((i) => cot(640 + i * 84, 380 - i * 4, 0.78, ["#f3d59a", "#e9bd68", "#f3d59a"][i], "#9c5b48")).join("") + at(450, 396, 1, R(-80, -58, 160, 58, "#efcf8f") + P("M-88-56L-66-92H66L88-56Z", "#8d7f73") + P("M-78-34H78L86-16H-86Z", "#c22f23") + [-52, 0, 52].map((i) => P("M".concat(i - 13, "-34h26l2 18h-28Z"), "#fffaf0")).join("") + R(-66, -16, 40, 16, "#46617d") + R(-10, -16, 20, 16, "#5e3a22") + R(26, -16, 40, 16, "#46617d")) + man(360, 428, "#2a7de1", 1) + man(545, 428, "#c22f23", 1) + man(568, 432, "#e08a1e", 0.9, "#222") + tree(950, 374, 1.3) + rail + at(900, 462, 0.95, modern) + platform + at(300, 470, 1, R(-4, -60, 8, 60, "#5a3a22") + C(0, -78, 30, "#2a5fa8") + P("M-12-54L-20-20-6-30 2-16 4-54Z", "#2a5fa8") + C(0, -78, 22, "#ffe27a") + P("M0-94l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1Z", "#c22f23")) + man(560, 476, "#5a3f7a", 1.2) + man(590, 476, "#1f6b3a", 1.1, "#d9a441"),
+      c: [[300, 346, "England’s favourite village", "In 2004 a magazine called Country Life picked Kingham. It called it England’s favourite village!", "More people heard about Kingham."], [450, 292, "Visitors arrive", "People come to see the stone houses, the pubs and the farm shop nearby. Visiting for fun is called tourism.", "The Daylesford farm shop opened in 2002."], [724, 302, "More homes", "New homes have been built over the years. Many people have moved to Kingham from other places.", "Trains still go to Oxford and London."]]
+    }
+  ];
+  const small = matchMedia("(max-width:640px)");
+  let cur = -1;
+  const nF = (e) => E[e].c.filter((_, i) => S.found[e + "-" + i]).length, total = () => E.reduce((a, _, i) => a + nF(i), 0);
+  const setEra = (i) => {
+    quiet();
+    S.era = i;
+    cur = -1;
+    save();
+    travel2(1);
+    tabs2();
+  };
+  const pick = (i) => {
+    quiet();
+    cur = i;
+    S.found[S.era + "-" + i] = 1;
+    save();
+    travel2();
+    tabs2();
+    $("clue").scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
+  $("track").onclick = (e) => {
+    const b = e.target.closest("[data-e]");
+    if (b) setEra(+b.dataset.e);
+  };
+  for (const i of ["scene", "chips"]) $(i).addEventListener("click", (e) => {
+    const b = e.target.closest("[data-c]");
+    if (b) pick(+b.dataset.c);
+  });
+  $("scene").onkeydown = (e) => {
+    const b = e.target.closest("[data-c]");
+    if (b && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      const i = +b.dataset.c;
+      pick(i);
+      $("scene").querySelector('[data-c="'.concat(i, '"]')).focus();
+    }
+  };
+  $("clue").onclick = (e) => {
+    if (e.target.id === "next") {
+      setEra(S.era + 1);
+      scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+  small.onchange = () => travel2(1);
+  const ic = (vb, c) => '<svg viewBox="'.concat(vb, '" aria-hidden="true">').concat(c, "</svg>");
+  const O = [["1086", "Kingham is written in the Domesday Book", ic("275 425 70 58", P("M284 468L310 456 336 468V446L310 436 284 446Z", "#fff6d8", 'stroke="#7b2d26" stroke-width="4"') + P("M310 436V456", "none", 'stroke="#7b2d26" stroke-width="4"'))], ["1850", "The big shared fields are split up", ic("0 0 74 62", R(2, 4, 70, 54, "#e8cb62", 'rx="6"') + R(2, 4, 34, 26, "#86bb58") + R(38, 32, 34, 26, "#a4cc62") + P("M37 4V58M2 31H72", "none", 'stroke="#3f7a35" stroke-width="6" stroke-dasharray="2 6" stroke-linecap="round"'))], ["1855", "The railway station opens", ic("-195 -115 190 125", steam.replace('class="roll"', ""))], ["1886", "Kingham Hill School opens", ic("-105 -170 210 175", R(-90, -70, 180, 70, "#e3bd72") + P("M-100-68L-70-112H70L100-68Z", "#7b4a3a") + R(-18, -134, 36, 64, "#efcf8f") + P("M-24-132L0-166 24-132Z", "#7b4a3a") + R(-9, -30, 18, 30, "#5e3a22"))], ["1912", "The new village school opens", ic("-105 -150 210 155", vs)], ["2004", "Kingham is called England’s favourite village", ic("-34 -112 68 100", P("M-12-54L-20-16-4-26 4-14 6-54Z", "#2a5fa8") + C(0, -78, 30, "#2a5fa8") + C(0, -78, 22, "#ffe27a") + P("M0-94l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1Z", "#c22f23"))]];
+  let oh = "";
+  $("cards").onclick = (e) => {
+    const b = e.target.closest("[data-o]");
+    if (!b) return;
+    const i = +b.dataset.o;
+    if (i < S.order) return;
+    quiet();
+    if (i === S.order) {
+      S.order++;
+      oh = "";
+      save();
+      order2();
+      tabs2();
+    } else {
+      oh = "Not yet. Something else came before that. Try again!";
+      order2();
+      $("cards").querySelector('[data-o="'.concat(i, '"]')).classList.add("shake");
+    }
+  };
+  $("omsg").onclick = (e) => {
+    if (e.target.id === "again") {
+      S.order = 0;
+      S.mix = O.map((_, i) => [Math.random(), i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+      save();
+      order2();
+      tabs2();
+    }
+  };
+  const N = [[1801, 428, "In 1801 there were 428 people in Kingham."], [1861, 678, "678 people. That is 250 more. The railway station had opened six years before."], [1881, 617, "617 people. The number dipped a little."], [1911, 876, "876 people! This number counts boys living at Kingham Hill School too."], [1981, 565, "565 people. That is a big drop."], [2001, 969, "969 people! New homes had been built. Some of the people lived at the boarding school."]];
+  let ph = "";
+  $("pmsg").onclick = (e) => {
+    const g = e.target.dataset.g;
+    if (g != null) {
+      quiet();
+      ph = N[S.ppl + 1][1] > N[S.ppl][1] == (g === "1") ? "You got it!" : "Good try. It went the other way.";
+      S.ppl++;
+      save();
+      people2();
+      tabs2();
+    } else if (e.target.id === "pagain") {
+      S.ppl = 0;
+      ph = "";
+      save();
+      people2();
+      tabs2();
+    }
+  };
+  $("jobs").innerHTML = ["Find a building with a date carved on it.", "Pick one street. Count the old houses. Count the new houses.", "Find an old photo of Kingham. Stand in the same place. What has changed?", "Ask someone who has lived here a long time what they remember."].map((j, i) => '<label><input type="checkbox" id="job'.concat(i, '" ').concat(S.jobs[i] ? "checked" : "", "><span>").concat(j, "</span></label>")).join("");
+  $("jobs").onchange = (e) => {
+    S.jobs[e.target.id.slice(3)] = e.target.checked;
+    save();
+  };
+  const D = [["Tourism supports almost 31,000 jobs in the Cotswolds.", 1], ["Cars and coaches can block the small lanes."], ["Visitors spend money in local shops and pubs."], ["Some houses become holiday homes, so there are fewer for local families."], ["There were 23 million day trips to Gloucestershire and West Oxfordshire in 2019.", 1], ["Busy places can get noisy and have more litter."], ["Visitors learn about our history and want to look after it."], ["Shops that visitors use stay open for local people too."]];
+  const low = (s) => s.replace(/^(Cars|Visitors|Some|There|Busy|Shops|Tourism)/, (x) => x.toLowerCase()).replace(/\.$/, "");
+  $("dmsg").onclick = (e) => {
+    const t = e.target, d = t.dataset;
+    if (t.closest(".say") || t.tagName !== "BUTTON") return;
+    quiet();
+    if (d.go) return;
+    if (d.d) S.deb.push(d.d);
+    else if (d.s) S.side = d.s;
+    else if (t.id === "undo") S.deb.pop();
+    else if (t.id === "r1") S.r1++;
+    else if (t.id === "r2") S.r2++;
+    else if (t.id === "sw") {
+      S.side = S.side === "g" ? "b" : "g";
+      S.r1 = S.r2 = 0;
+    } else if (t.id === "dagain") {
+      S.deb = [];
+      S.side = "";
+      S.r1 = S.r2 = 0;
+    }
+    save();
+    debate2();
+    tabs2();
+  };
+  const W = [["Milk goes to London by train.", "a", "Farmers could sell milk far away."], ["Kingham has a church.", "c", "The church was there all along."], ["There is no station near Kingham.", "b", "The station came in 1855."], ["You can go to London by train.", "a", "Trains still go there today."], ["Farmers grow crops and keep animals.", "c", "Farming carried on, but farmers could now sell to more places."], ["Animals are sold at a market by the station.", "a", "There was a market there every month."], ["The station gives people jobs.", "a", "In the 1930s more than 30 people worked there."]], BN = [["b", "Only before"], ["c", "Both"], ["a", "Only after"]];
+  let rh = "";
+  $("rmsg").onclick = (e) => {
+    const w = e.target.dataset.w;
+    if (w) {
+      quiet();
+      const c = W[S.rl];
+      if (w === c[1]) {
+        rh = "Yes! " + c[2];
+        S.rl++;
+      } else rh = "Not quite. Think about what the trains brought.";
+      save();
+      railway2();
+      tabs2();
+    } else if (e.target.id === "ragain") {
+      quiet();
+      S.rl = 0;
+      rh = "";
+      save();
+      railway2();
+      tabs2();
+    }
+  };
+  $("photo").innerHTML = ["What can you see? Name five things.", "What is still there today?", "What has gone?", "What is one question you would ask someone in the photo?"].map((j, i) => '<label><input type="checkbox" id="ph'.concat(i, '" ').concat(S.ph[i] ? "checked" : "", "><span>").concat(j, "</span></label>")).join("") + '<p>You can find old photos at <a href="https://sites.google.com/view/kinghamoldnew/the-railway">Kingham Old and New</a>.</p>';
+  $("photo").onchange = (e) => {
+    S.ph[e.target.id.slice(2)] = e.target.checked;
+    save();
+  };
+  const tx = (x, y, t, o = "") => '<text x="'.concat(x, '" y="').concat(y, '" text-anchor="middle" font-size="21" font-weight="600" fill="#1c2748" stroke="#fffaf0" stroke-width="5" paint-order="stroke" ').concat(o, ">").concat(t, "</text>");
+  $("map").innerHTML = R(0, 0, 560, 470, "#b9d99a") + P("M205 0Q225 90 196 170T206 330 330 470", "none", 'stroke="#4a9fce" stroke-width="14" stroke-linecap="round"') + tx(95, 425, "Gloucestershire") + tx(455, 425, "Oxfordshire") + at(270, 208, 0.5, P("M-120 0Q-60-70 0-74T120 0Z", "#6fa84f") + P("M0-74Q70-70 120 0H40Q40-40 0-74Z", "#548c3b")) + tx(270, 232, "Kingham Hill") + at(116, 150, 0.5, cot(-50, 0, 1) + cot(44, 6, 1)) + tx(106, 176, "Stow-on-the-Wold") + tx(106, 202, "about 5½ miles", 'font-weight="400"') + at(400, 163, 0.5, cot(-50, 0, 1) + cot(44, 6, 1)) + tx(450, 190, "Chipping Norton") + tx(450, 216, "about 4½ miles", 'font-weight="400"') + at(290, 316, 0.5, church(0, 0, 1) + cot(-110, 4, 1)) + tx(290, 346, "Kingham", 'style="font-size:27px;font-weight:800"') + C(236, 362, 10, "#c22f23", 'stroke="#fffaf0" stroke-width="4"') + tx(300, 384, "Station") + tx(108, 290, "River Evenlode") + at(505, 60, 1, C(0, 0, 34, "#fffaf0", 'stroke="#1c2748" stroke-width="3"') + P("M0-28L10 4H-10Z", "#c22f23") + P("M0 28L10 4H-10Z", "#1c2748")) + tx(505, 118, "North");
+  const F = [["The River Evenlode", "n", "It flows along the edge of Kingham parish."], ["The church", "h", "People built it out of stone."], ["Kingham Hill", "n", "It is about 200 metres high."], ["The railway station", "h", "People built it in 1855."], ["The Swail Brook", "n", "A brook is a small stream."], ["The village shop", "h", "People built it and people run it."], ["Stone houses", "h", "The stone is natural, but people built the houses."]];
+  let fh = "";
+  $("fmsg").onclick = (e) => {
+    const f = e.target.dataset.f;
+    if (f) {
+      quiet();
+      const c = F[S.fs];
+      if (f === c[1]) {
+        fh = "Yes! " + c[2];
+        S.fs++;
+      } else fh = "Not quite. Think: who or what made it?";
+      save();
+      facts2();
+      tabs2();
+    } else if (e.target.id === "fagain") {
+      quiet();
+      S.fs = 0;
+      fh = "";
+      save();
+      facts2();
+      tabs2();
+    }
+  };
+  const V = ["travel", "order", "rail", "later", "people", "debate", "facts"], fin = { travel: () => total() === 15, order: () => S.order >= 6, people: () => S.ppl >= 5, debate: () => !!S.side, facts: () => S.fs >= F.length, rail: () => S.rl >= W.length, later: () => fin.people() && fin.debate() && fin.facts() };
+  const go = (v) => tell({ t: "go", k: K, v });
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-v],[data-go]");
+    if (b) go(b.dataset.v || b.dataset.go);
+  });
+  addEventListener("hashchange", () => {
+    const h = location.hash.slice(1);
+    if (V.includes(h)) show2(h);
+  });
+  const TT = ["", "blue", "pink", "straw", "night"];
+  $("big").onclick = () => {
+    S.big = S.big ? 0 : 1;
+    save();
+    look2();
+  };
+  $("tint").onclick = () => {
+    S.tint = TT[(TT.indexOf(S.tint) + 1) % 5];
+    save();
+    look2();
+  };
+  $("reset").onclick = () => {
+    Object.assign(S, { found: {}, era: 0, order: 0, mix: null, ppl: 0, jobs: {}, deb: [], side: "", r1: 0, r2: 0, fs: 0, rl: 0, ph: {} });
+    rh = "";
+    fh = "";
+    cur = -1;
+    ph = oh = "";
+    document.querySelectorAll("#jobs input,#photo input").forEach((i) => i.checked = false);
+    save();
+    travel2(1);
+    draw2();
+    go("travel");
+  };
+  look2();
+  travel2(1);
+  draw2();
+  show2(V.includes(location.hash.slice(1)) ? location.hash.slice(1) : S.view);
+  new ResizeObserver(() => tell({ t: "size", h: Math.ceil(document.body.getBoundingClientRect().height) })).observe(document.body);
 }
 </script></body></html>
