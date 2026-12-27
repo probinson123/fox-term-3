@@ -1,4 +1,4 @@
-# Term 3 mixtape
+# Fox’s Term 3
 
 A learning app for Year 5: nine songs with lyrics, music videos, short lessons, games and quizzes.
 
