@@ -1,6 +1,6 @@
 {
 const $=i=>document.getElementById(i),M=$('m'),D=document.documentElement,T=window.TOPICS,G=window.GAMES,SG=window.SONGS,K='mixtape-1';
-let S={big:0,paper:'',done:{},quiz:{},heard:{},play:{},cards:{},song:0};
+let S={big:0,paper:'',done:{},quiz:{},heard:{},play:{},cards:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
 CARDS.use(()=>S);
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
@@ -24,20 +24,15 @@ music:['#4fd1ff',p('M46 46H154L122 118 134 178H66L78 118Z','#a8321a')+p('M46 46L
 const cover=k=>`<svg class="cv" viewBox="0 0 200 200" aria-hidden="true">${r(0,0,200,200,ART[k][0])}${ART[k][1]}</svg>`,tCover=t=>cover(t.songs.length?t.songs[t.songs.length>1&&t.id==='history'?0:0]:t.id);
 const PLAY='<svg viewBox="0 0 24 24"><path d="M5 2v20l17-10z"/></svg>',PAUSE='<svg viewBox="0 0 24 24"><path d="M4 2h6v20H4zM14 2h6v20h-6z"/></svg>';
 
-/* ---- player ---- */
+/* ---- songs ---- */
+/* a song plays only on a page with a button that can pause it: its own button, or "any" on the home page */
 const au=$('au');let cur=-1;
-const playing=()=>cur>=0&&!au.paused;
-function load(n){cur=(n+SG.length)%SG.length;S.song=cur;save();au.src=SG[cur].file;bar()}
-function play(n){hush();if(n!=null&&n!==cur)load(n);if(cur<0)load(S.song);au.play().catch(()=>{});bar()}
-const toggle=n=>cur===n&&playing()?au.pause():play(n);
-function bar(){const n=cur<0?S.song:cur,s=SG[n];$('pc').innerHTML=cover(n+1);$('pt').innerHTML=`${esc(s.title)}<small>${topicOf(n).name}</small>`;$('pt').href='#song-'+(n+1);$('pp').innerHTML=playing()?PAUSE:PLAY;$('pp').setAttribute('aria-label',playing()?'Pause':'Play');
- M.querySelectorAll('[data-song]').forEach(b=>{const on=+b.dataset.song===cur&&playing();if(b.classList.contains('pp')){b.innerHTML=on?PAUSE:PLAY;b.setAttribute('aria-label',(on?'Pause ':'Play ')+SG[b.dataset.song].title);b.closest('li')?.classList.toggle('on',on)}else b.innerHTML=(on?PAUSE:PLAY).replace('<svg','<svg width="18" height="18" fill="currentColor" style="flex:none"')+`<span>${esc(on?'Pause':b.dataset.label)}</span>`})}
-$('pp').onclick=()=>playing()?au.pause():play();$('next').onclick=()=>play((cur<0?S.song:cur)+1);$('prev').onclick=()=>play((cur<0?S.song:cur)-1+SG.length);
-au.onplay=au.onpause=()=>{bar();if(playing())requestAnimationFrame(beat)};au.onended=()=>cur<SG.length-1?play(cur+1):bar();
-let held=0;au.ontimeupdate=()=>{const d=au.duration||SG[cur].len;if(!held)$('seek').value=au.currentTime/d*1000;if(au.currentTime>d*.5&&!S.heard[cur+1]){S.heard[cur+1]=1;save()}};
-$('seek').oninput=()=>held=1;$('seek').onchange=e=>{if(cur<0)load(S.song);const d=isFinite(au.duration)?au.duration:SG[cur].len;held=0;seekTo(e.target.value/1000*d)};
-/* some servers can't jump inside a file, so then fetch the whole song and jump in that */
-function seekTo(t){const n=cur;au.currentTime=t;setTimeout(async()=>{if(n!==cur||Math.abs(au.currentTime-t)<3)return;const on=playing();try{const u=URL.createObjectURL(await(await fetch(SG[n].file)).blob());if(n!==cur)return URL.revokeObjectURL(u);au.onloadedmetadata=()=>{au.onloadedmetadata=null;au.currentTime=t;if(on)au.play().catch(()=>{})};au.src=u}catch(x){}},400)}
+const playing=()=>cur>=0&&!au.paused,hasBtn=n=>!!M.querySelector(`[data-song="${n}"],[data-song=any]`);
+function play(n){hush();if(n!==cur){cur=n;au.src=SG[n].file}au.play().catch(()=>{});bar()}
+const toggle=k=>k==='any'?playing()?au.pause():play(cur<0||(au.ended&&cur===SG.length-1)?0:cur):+k===cur&&playing()?au.pause():play(+k);
+function bar(){M.querySelectorAll('[data-song]').forEach(b=>{const k=b.dataset.song,on=playing()&&(k==='any'||+k===cur);if(b.classList.contains('pp')){b.innerHTML=on?PAUSE:PLAY;b.setAttribute('aria-label',(on?'Pause ':'Play ')+SG[k].title);b.closest('li')?.classList.toggle('on',on)}else b.innerHTML=(on?PAUSE:PLAY).replace('<svg','<svg width="18" height="18" fill="currentColor" style="flex:none"')+`<span>${esc(on?'Pause':b.dataset.label)}</span>`})}
+au.onplay=au.onpause=()=>{bar();if(playing())requestAnimationFrame(beat)};au.onended=()=>cur<SG.length-1&&hasBtn(cur+1)?play(cur+1):bar();
+au.ontimeupdate=()=>{if(au.currentTime>(au.duration||SG[cur].len)*.5&&!S.heard[cur+1]){S.heard[cur+1]=1;save()}};
 const calm=matchMedia('(prefers-reduced-motion:reduce)'),eq=n=>`<div class="eq" aria-hidden="true">${Array.from({length:n},(_,i)=>`<i style="transform:scaleY(${(.25+.55*Math.abs(Math.sin(i*1.7)*Math.cos(i*.6))).toFixed(2)})"></i>`).join('')}</div>`;
 function beat(){if(!playing()||calm.matches)return;const e=SG[cur].env,k=Math.floor(au.currentTime*10.005)*4;M.querySelectorAll('.eq').forEach(q=>{const b=q.children,n=b.length;for(let i=0;i<n;i++){const x=i/n*4,j=Math.min(3,x|0),v=+(e[k+j]||0)/9,h=.06+v*(.55+.4*Math.abs(Math.sin(i*2.3+k*.02)));const o=b[i]._h||.2;b[i]._h=o+(h-o)*.3;b[i].style.transform=`scaleY(${b[i]._h.toFixed(3)})`}});requestAnimationFrame(beat)}
 
@@ -47,10 +42,17 @@ document.addEventListener('play',e=>{if(e.target.tagName==='VIDEO'){hush();au.pa
 /* ---- read aloud ---- */
 let V=null,btn=null,frameSay=0,turn=0;const synth=window.speechSynthesis;
 if(window.claude?.use)claude.use('tts').then(t=>V=t).catch(()=>{});
-function hush(){turn++;CARDS.quiet();try{V?.stop()}catch(e){}synth?.cancel();btn?.classList.remove('on');btn=null;if(frameSay){frameSay=0;tellFrame({t:'said'})}}
+function hush(){turn++;hwStop();CARDS.quiet();try{V?.stop()}catch(e){}synth?.cancel();btn?.classList.remove('on');btn=null;if(frameSay){frameSay=0;tellFrame({t:'said'})}}
 function speak(txt,lang,end){const me=++turn,fin=()=>{if(me===turn)end()};au.pause();document.querySelectorAll('video').forEach(v=>v.pause());txt=txt.replace(/Cæga/g,'Kagga').replace(/Domesday/g,'Doomsday');
  if(V)V.speak(txt,{rate:.88,language:lang}).then(fin,fin);else if(synth){const u=new SpeechSynthesisUtterance(txt);u.lang=lang==='fr'?'fr-FR':'en-GB';u.rate=.88;u.onend=u.onerror=fin;synth.speak(u)}else fin()}
 const sayB=(t,l='en',n)=>`<button class="say" data-lang="${l}" data-say="${esc(t)}">${n||(l==='fr'?'Hear the French':'Read to me')}</button>`;
+
+/* ---- tricky words: hear it whole, say it in parts, hear it whole ---- */
+const whole=w=>w[3]||w[0].replace(/ /g,''),hardW=s=>s.words?`<div class="wrap sec" style="padding-bottom:0"><h2>Tricky words</h2><p>Tap a word. Listen, say each part as it lights up, then listen again.</p><div class="hw">${s.words.map(w=>`<button data-hw="${esc(whole(w))}" data-lang="${w[2]||'en'}" aria-label="${esc(whole(w))}. ${esc(w[1])}"><span class="pt">${w[0].split(' ').map(p=>`<i>${esc(p)}</i>`).join('')}</span><span>${esc(w[1])}</span></button>`).join('')}</div></div>`:'';
+let hwT=0;function hwStop(){clearTimeout(hwT);document.querySelectorAll('.hw .on,.hw .lit').forEach(x=>x.classList.remove('on','lit'))}
+function hwPlay(b){const was=b.classList.contains('on');hush();hwStop();if(was)return;b.classList.add('on');const ps=[...b.querySelectorAll('i')],w=b.dataset.hw==='cinquain'?'sing-cane':b.dataset.hw,l=b.dataset.lang,ok=()=>b.isConnected&&b.classList.contains('on');
+ const step=i=>{if(!ok())return;ps.forEach((p,j)=>p.classList.toggle('lit',i===j));if(i<ps.length)hwT=setTimeout(step,900,i+1);else speak(w,l,()=>{if(ok())hwStop()})};
+ speak(w,l,()=>{if(ok())hwT=setTimeout(step,350,0)})}
 
 /* ---- music videos ---- */
 const mvBox=n=>SG[n-1].mv?`<video controls playsinline preload="metadata" data-mv="${n}" aria-label="Music video: ${esc(SG[n-1].title)}" poster="${SG[n-1].mv.replace('.mp4','.jpg')}" src="${SG[n-1].mv}"></video>`:'';
@@ -63,17 +65,17 @@ M.addEventListener('playing',e=>{const v=e.target;if(v.tagName==='VIDEO'&&!v._bl
 /* ---- pages ---- */
 const parts=t=>[...t.songs.map(n=>!!S.heard[n]),...t.games.map(g=>!!S.done[g]),!!S.quiz[t.id],...CARDS.of(t.id).map(d=>d.cards.every(c=>S.cards[c.id]>=2))],pips=t=>{const a=parts(t),n=a.filter(Boolean).length;return `<div class="pips" role="img" aria-label="${n} of ${a.length} done">${a.map((_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`};
 const gameCard=g=>`<a class="game" href="#play-${g.replace(':','-')}" style="--g:${gameTopic(g).c}"><div><h3>${G[g][0]}</h3><span>${G[g][1]}</span></div><b>${S.done[g]?'Done ✓':'Play'}</b></a>`;
-const songRow=n=>`<li>${cover(n)}<a href="#song-${n}"><b>${esc(SG[n-1].title)}</b><small>${topicOf(n-1).name}: ${topicOf(n-1).big.toLowerCase().replace('kingham','Kingham').replace('france','France').replace('mars','Mars')}</small></a><button class="pp" data-song="${n-1}"></button></li>`;
+const songRow=n=>`<li><a href="#song-${n}" tabindex="-1" aria-hidden="true">${cover(n)}</a><a href="#song-${n}"><b>${esc(SG[n-1].title)}</b><small>${topicOf(n-1).name}: ${topicOf(n-1).big.toLowerCase().replace('kingham','Kingham').replace('france','France').replace('mars','Mars')}</small></a><button class="pp" data-song="${n-1}"></button></li>`;
 const nG=Object.keys(G).length;
 const P={
-home:()=>`<div class="hero"><div class="wrap"><div><h1>Fox’s Year&nbsp;${HERE.year}, Term&nbsp;${HERE.term}</h1><p>Nine songs with music videos, ${T.reduce((n,t)=>n+(t.lessons?.length||0),0)} short lesson videos and ${nG} games about what you’ll learn from January. Plus ${CARDS.n} flash cards.</p><div class="row"><button class="b ink" data-song="0" data-label="Play the songs"></button><button class="b" id="luck">Surprise me</button><a class="b line" href="#terms">Change term</a></div></div><div class="fan">${SG.map((_,i)=>cover(i+1)).join('')}</div></div>${eq(28)}</div>
+home:()=>`<div class="hero"><div class="wrap"><div><h1>Fox’s Year&nbsp;${HERE.year}, Term&nbsp;${HERE.term}</h1><p>Nine songs with music videos, ${T.reduce((n,t)=>n+(t.lessons?.length||0),0)} short lesson videos and ${nG} games about what you’ll learn from January. Plus ${CARDS.n} flash cards.</p><div class="row"><button class="b ink" data-song="any" data-label="Play the songs"></button><button class="b" id="luck">Surprise me</button><a class="b line" href="#terms">Change term</a></div></div><div class="fan">${SG.map((_,i)=>cover(i+1)).join('')}</div></div>${eq(28)}</div>
 <div class="wrap sec"><h2>Pick a subject</h2><div class="tiles">${T.map(t=>`<a class="tile" href="#${t.id}">${tCover(t)}<div><h3>${t.name}</h3><p>${t.big}</p>${pips(t)}</div></a>`).join('')}</div><div class="row" style="margin-top:20px"><a class="b" href="#cards">Flash cards</a><a class="b line" href="#progress">My progress</a></div></div>
 <div class="wrap" style="padding-bottom:32px"><details><summary>For grown-ups</summary><p>This covers nine subjects from the school’s Year 5 plan for Term 3, 5 January to 12 February. RE, PE and the fairy tale stories are not here. The plan names only unit numbers for maths and has no lesson link for citizenship, so angles and community are the most likely topics, not confirmed ones.</p><p>A cinquain here counts syllables. Some classes count words, so check which one the class uses.</p><p>Progress is saved in this browser only. The history facts come from the <a href="https://www.history.ac.uk/sites/default/files/1%20Kingham%20intro.pdf">Victoria County History</a> drafts. The science follows the <a href="https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study/national-curriculum-in-england-science-programmes-of-study">national curriculum</a>.</p></details></div>`,
 terms:()=>`<div class="wrap sec"><h2>Pick a year and term</h2>${(window.YEARS||[]).map(y=>`<h3 class="yr">Year ${y.year}</h3><div class="terms">${y.terms.map(t=>{const n=`<b>Term ${t.term}</b>`,u=window.claude?t.claude:t.web;return y.year===HERE.year&&t.term===HERE.term?`<a class="on" href="#home" aria-label="Year ${y.year}, Term ${t.term}. You are here">${n}<span>You are here</span></a>`:u?`<a href="${esc(u)}" aria-label="Year ${y.year}, Term ${t.term}">${n}<span>Open</span></a>`:`<div>${n}<span>Coming later</span></div>`}).join('')}</div>`).join('')}</div>`,
-songs:()=>`<div class="wrap sec"><h2>All nine songs</h2><p style="margin-bottom:14px">Tap a song’s name to watch its music video and see the words.</p><ol class="list">${SG.map((_,i)=>songRow(i+1)).join('')}</ol></div>`,
+songs:()=>`<div class="wrap sec"><h2>All nine songs</h2><p style="margin-bottom:14px">Tap a song to watch its music video and see the words.</p><ol class="list">${SG.map((_,i)=>songRow(i+1)).join('')}</ol></div>`,
 games:()=>`<div class="wrap sec"><h2>All the games</h2><div class="games">${T.flatMap(t=>t.games).map(gameCard).join('')}</div></div>`,
-progress:()=>{const a=T.flatMap(parts),n=a.filter(Boolean).length;return `<div class="wrap sec"><h2>${n} of ${a.length} things done</h2><ol class="list">${T.map(t=>{const q=parts(t);return `<li>${tCover(t)}<a href="#${t.id}"><b>${t.name}</b>${pips(t)}</a><b>${q.filter(Boolean).length}/${q.length}</b></li>`}).join('')}</ol><p style="margin:16px 0">A song counts when you have heard half of it. A quiz counts when you finish it. A deck of flash cards counts when every card is in your done pile.</p><button class="b line" id="wipe">Start everything again</button></div>`},
-song:n=>{const s=SG[n-1],t=topicOf(n-1);return `${s.mv?`<div class="wrap sec" style="padding-bottom:0"><h2>Music video</h2>${mvBox(n)}</div>`:''}<div class="wrap sec song"><div class="side">${cover(n)}<div class="vis">${eq(18)}</div><h1 style="font-size:1.7rem;margin:14px 0">${esc(s.title)}</h1><div class="row"><button class="b" data-song="${n-1}" data-label="Play"><span></span></button><a class="b line" href="#${t.id}">${t.name}</a></div></div><div class="paper ly">${s.lyrics.map(([h,l])=>`<h3>${esc(h)}</h3>${l.length?`<p>${l.map(esc).join('<br>')}</p>`:''}`).join('')}</div></div>`},
+progress:()=>{const a=T.flatMap(parts),n=a.filter(Boolean).length;return `<div class="wrap sec"><h2>${n} of ${a.length} things done</h2><ol class="list">${T.map(t=>{const q=parts(t);return `<li><a href="#${t.id}" tabindex="-1" aria-hidden="true">${tCover(t)}</a><a href="#${t.id}"><b>${t.name}</b>${pips(t)}</a><b>${q.filter(Boolean).length}/${q.length}</b></li>`}).join('')}</ol><p style="margin:16px 0">A song counts when you have heard half of it. A quiz counts when you finish it. A deck of flash cards counts when every card is in your done pile.</p><button class="b line" id="wipe">Start everything again</button></div>`},
+song:n=>{const s=SG[n-1],t=topicOf(n-1);return `${s.mv?`<div class="wrap sec" style="padding-bottom:0"><h2>Music video</h2>${mvBox(n)}</div>`:''}${hardW(s)}<div class="wrap sec song"><div class="side">${cover(n)}<div class="vis">${eq(18)}</div><h1 style="font-size:1.7rem;margin:14px 0">${esc(s.title)}</h1><div class="row"><button class="b" data-song="${n-1}" data-label="Play"><span></span></button><a class="b line" href="#${t.id}">${t.name}</a></div></div><div class="paper ly">${s.lyrics.map(([h,l])=>`<h3>${esc(h)}</h3>${l.length?`<p>${l.map(esc).join('<br>')}</p>`:''}`).join('')}</div></div>`},
 topic:t=>`<div class="top" style="background:${t.c}"><div class="wrap"><div><h1>${t.name}</h1><p>${t.big}</p><div class="row">${t.songs.map(n=>`<button class="b ink" data-song="${n-1}" data-label="Play ${esc(SG[n-1].title)}"><span></span></button>`).join('')||'<a class="b ink" href="#play-'+t.games[0].replace(':','-')+'">Play '+G[t.games[0]][0]+'</a>'}</div></div>${tCover(t)}</div></div>
 <div class="paper">${t.lessons?.length?`<div class="wrap sec"><h2>Watch a short lesson</h2><div class="vids">${t.lessons.map(l=>`<figure><video controls playsinline preload="none" poster="videos/lessons/${l[0]}.jpg" src="videos/lessons/${l[0]}.mp4" aria-label="${esc(l[1])}"></video><figcaption><b>${esc(l[1])}</b> ${l[2]}</figcaption></figure>`).join('')}</div></div>`:''}${t.video?`<div class="wrap sec"><h2>Watch</h2><video controls preload="metadata" src="${t.video}"></video></div>`:''}${t.songs.some(n=>SG[n-1].mv)?`<div class="wrap sec"><h2>Music video${t.songs.length>1?'s':''}</h2><div class="mvs">${t.songs.map(n=>`<div>${mvBox(n)}<p><b>${esc(SG[n-1].title)}</b></p></div>`).join('')}</div></div>`:''}<div class="wrap sec"><h2>The big ideas</h2><div class="cards">${t.learn.map(l=>`<div class="card"><h3>${l[0]}</h3><p>${l[1]}</p><div class="row">${sayB(l[0]+'. '+l[1])}${l[2]?sayB(l[2],'fr'):''}</div></div>`).join('')}</div></div>
 <div class="wrap sec" style="padding-top:0"><h2>Games</h2><div class="games">${t.games.map(gameCard).join('')}</div></div>
@@ -139,15 +141,15 @@ addEventListener('message',e=>{const d=e.data,f=$('fr');if(!f||e.source!==f.cont
 let view='';
 function route(){let h=location.hash.slice(1)||'home',t=T.find(x=>x.id===h),m;hush();CARDS.close();M.querySelectorAll('video').forEach(v=>v.pause());view=h;
  if(t){M.innerHTML=P.topic(t);startQuiz(t)}
- else if((m=h.match(/^cards(?:-(\w+))?$/)))CARDS.open(M,m[1]||'',{speak,hush,save,esc,playing,cover:id=>id?tCover(T.find(x=>x.id===id)):cover(2)});
+ else if((m=h.match(/^cards(?:-(\w+))?$/)))CARDS.open(M,m[1]||'',{speak,hush,save,esc,cover:id=>id?tCover(T.find(x=>x.id===id)):cover(2)});
  else if((m=h.match(/^song-([1-9])$/)))M.innerHTML=P.song(+m[1]);
  else if((m=h.match(/^play-(\w+)-(\w+)$/))&&G[m[1]+':'+m[2]]){const g=m[1]+':'+m[2];M.innerHTML=P.game(g);m[1]==='app'?own[m[2]]($('own')):openFrame(g)}
  else{view=['home','terms','songs','games','progress'].includes(h)?h:'home';M.innerHTML=P[view]()}
  document.querySelectorAll('.bar nav a').forEach(a=>{const k=a.hash.slice(1);a.setAttribute('aria-current',k===view||(k==='songs'&&/^song-/.test(view))||(k==='games'&&/^play-/.test(view))||(k==='cards'&&/^cards/.test(view)))});
- bar();scrollTo(0,0);if(playing())requestAnimationFrame(beat)}
+ if(playing()&&!hasBtn(cur))au.pause();bar();scrollTo(0,0);if(playing())requestAnimationFrame(beat)}
 addEventListener('hashchange',route);
-document.addEventListener('click',e=>{const s=e.target.closest('.say');if(s){const was=btn===s;hush();if(!was){btn=s;s.classList.add('on');speak(s.dataset.say,s.dataset.lang,()=>{btn?.classList.remove('on');btn=null})}return}
- const a=e.target.closest('[data-song]');if(a)return toggle(+a.dataset.song);
+document.addEventListener('click',e=>{const w=e.target.closest('[data-hw]');if(w)return hwPlay(w);hwStop();const s=e.target.closest('.say');if(s){const was=btn===s;hush();if(!was){btn=s;s.classList.add('on');speak(s.dataset.say,s.dataset.lang,()=>{btn?.classList.remove('on');btn=null})}return}
+ const a=e.target.closest('[data-song]');if(a)return toggle(a.dataset.song);
  const o=e.target.closest('[data-o]');if(o&&$('qz')){hush();const z=q.t.quiz[q.n],x=q.o[o.dataset.o];if(x===z[1]){q.got=1;if(!q.bad.length)q.ok++}else q.bad.push(x);return quiz()}
  const k=e.target.dataset.q;if(k==='next'){hush();q.n++;q.bad=[];q.got=0;quiz()}else if(k==='again')startQuiz(q.t);
  if(e.target.id==='luck'){const g=Object.keys(G).filter(x=>!S.done[x]),l=g.length?g:Object.keys(G);location.hash='play-'+l[Math.random()*l.length|0].replace(':','-')}

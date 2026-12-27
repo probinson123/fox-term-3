@@ -26,8 +26,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .fcs .two>.stk{color:#fff;text-decoration:none;text-align:center;font-weight:600;padding:4px}.stk div{height:40px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;margin-bottom:4px}.stk em{display:block;width:92px;height:5px;margin-top:1px;background:#fff;border-radius:1px}a.stk em{background:var(--sun)}a.stk span{text-decoration:underline;text-underline-offset:4px}
 .mini{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px}.mini button{text-decoration:underline;text-underline-offset:4px;padding:8px}.mini button:disabled{opacity:.45}
 .fcp li{grid-template-columns:minmax(0,1fr) auto;padding-left:16px}.fcp button{font-weight:600;background:#fff;color:var(--ink);padding:.4rem 1rem;white-space:nowrap}
-:root[data-quietbar] #pl{display:none}:root[data-quietbar] body{padding-bottom:0}
-.act{position:sticky;bottom:calc(112px + env(safe-area-inset-bottom,0px));z-index:2}:root[data-quietbar] .act{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.act{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:2}
 @media(max-width:560px){.stop a{grid-template-columns:52px minmax(0,1fr)}.stop .cv{grid-row:1/4}.stop i,.stop span{grid-column:2}}
 @media(min-width:900px){.fcs{max-width:1040px}#fc.pic{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:26px;align-content:center;align-items:center;justify-items:center;padding:20px 24px}#fc.pic #fcqa{grid-column:1}#fc.pic .fcw{grid-column:1}#fc.pic .fcf{grid-column:2;grid-row:1/4;max-width:none}#fc.pic .fcc{grid-column:1}}
 @media(prefers-reduced-motion:reduce){.turn{animation:none}}
@@ -59,12 +58,12 @@ let tm=0,pic=null,at=0,on=false;
 function frame(){$('fcs').innerHTML=`<svg viewBox="0 0 600 300">${Array.isArray(pic)?pic[at][0]:pic}</svg>`;$('fcap').textContent=Array.isArray(pic)?pic[at][1]:''}
 function go(x){on=x;clearInterval(tm);const g=$('fcs').firstChild;if(Array.isArray(pic)){if(x)tm=setInterval(()=>{at=(at+1)%pic.length;frame()},3000)}else x?g.unpauseAnimations():g.pauseAnimations();$('fcplay').textContent=x?'Pause':'Play';$('fcstep').hidden=x||!Array.isArray(pic)}
 
-function home(){document.documentElement.removeAttribute('data-quietbar');const n=nDone(ALL);
+function home(){const n=nDone(ALL);
  el.innerHTML=`<div class="wrap sec fc" style="max-width:800px"><h1>Flash cards</h1><p style="margin:.7rem 0 1.2rem">Read the question and say your answer. Then turn the card over. Get a card right twice in a row and it moves to your done pile.</p><ol class="stops">${[ALL,...DK].map((d,i)=>{const k=d.cards.length,m=nDone(d),x=i%2?50:14,D=`M32 ${i?-2:25}C32 25 ${x} 28 ${x} 50S32 75 32 ${i===DK.length?60:102}`,v='fill="none" vector-effect="non-scaling-stroke"';
   return `<li class="stop"><svg viewBox="0 0 64 100" preserveAspectRatio="none" aria-hidden="true"><path d="${D}" ${v} stroke="#17163b" stroke-width="22" stroke-dasharray="5 9"/><path d="${D}" ${v} stroke="#fffaf0" stroke-width="13"/><path d="${D}" ${v} stroke="#2430d8" stroke-width="7"/></svg><a href="#cards-${d.id}">${A.cover(d.id==='railway'?'':d.t)}<b>${d.name}</b><i>${m===k?'All done ✓':`${m} of ${k} done`}</i><span><u style="width:${100*m/k}%"></u></span></a></li>`}).join('')}</ol>
  <div class="row" style="margin-top:20px"><a class="btn b line" href="#cards-done">See my done pile</a>${n?'<button class="b line" id="fcwipe">Put every card back</button>':''}</div></div>`}
 
-function start(d){deck=d;last=null;flip=false;queue=shuffle(d.cards.filter(c=>!isDone(c)));document.documentElement.toggleAttribute('data-quietbar',!A.playing());draw('')}
+function start(d){deck=d;last=null;flip=false;queue=shuffle(d.cards.filter(c=>!isDone(c)));draw('')}
 function draw(msg){A.hush();quiet();clearInterval(tm);
  const c=queue[0],k=deck.cards.length,m=nDone(deck),w=flip&&c?WORDS[c.w]:null,p=flip&&c?PICS[c.id]:null,moves=p&&(Array.isArray(p)||/<animate/.test(p)),st=n=>'<em></em>'.repeat(Math.min(7,Math.ceil(n/(k>16?16:2))));
  el.innerHTML=`<div class="wrap fcs"><div class="fct"><a href="#cards">‹ All decks</a><h1>${deck.name}</h1></div>
@@ -84,7 +83,7 @@ function mark(k){const c=queue[0],s=C();if(!c||(k!=='now'&&(!flip||Date.now()-sh
  if(k==='no'){s[c.id]=0;queue.splice(Math.min(3,queue.length),0,c);m='No problem. You will see that card again soon.'}
  else{s[c.id]=k==='now'?NEED:(s[c.id]||0)+1;if(isDone(c))m='Moved to your done pile.';else{queue.push(c);m='Good! One more time and it is done.'}}
  A.save();draw(m);focusOn(queue[0]?'fcshow':'fcagain');scrollTo(0,0)}
-function pile(){document.documentElement.removeAttribute('data-quietbar');const ds=(back&&back!==ALL?[back]:DK).filter(nDone);
+function pile(){const ds=(back&&back!==ALL?[back]:DK).filter(nDone);
  el.innerHTML=`<div class="wrap sec fcp" style="max-width:800px"><p><a href="#cards${back?'-'+back.id:''}">‹ Back</a></p><h1 style="margin:.6rem 0">Done pile</h1><p>${ds.length?'Put a card back if you want to practise it again.':'There are no cards here yet. Get a card right twice in a row to move it here.'}</p>${ds.map(d=>`<h2 style="font-size:1.1rem;margin:24px 0 10px">${d.name}</h2><ol class="list">${d.cards.filter(isDone).map(c=>`<li><span>${A.esc(c.q)}</span><button data-put="${c.id}" aria-label="Put back: ${A.esc(c.q)}">Put back</button></li>`).join('')}</ol>`).join('')}</div>`}
 const act={fcshow:turn,fcyes:()=>mark('yes'),fcno:()=>mark('no'),fcnow:()=>mark('now'),fcr:read,fcw:word,fcb:drums,fcplay:()=>go(!on),fcstep:()=>{at=(at+1)%pic.length;frame()},
  fcundo(){if(!last)return;queue=last.q;const s=C();last.was===undefined?delete s[last.id]:s[last.id]=last.was;last=null;flip=false;A.save();draw('Undone. Here is that card again.')},
@@ -94,5 +93,5 @@ let view='';
 function click(e){if(!view)return;const b=e.target.closest('button');if(b?.dataset.put){delete C()[b.dataset.put];A.save();return pile()}if(b)return act[b.id]?.();if(e.target.closest('#fc'))turn()}
 addEventListener('keydown',e=>{if(view!=='deck'||e.repeat||!e.target.closest)return;const btn=e.target.closest('button,a,input');if(e.key===' '&&!btn){e.preventDefault();turn()}else if(e.target.type!=='range'&&e.key==='ArrowLeft')mark('no');else if(e.target.type!=='range'&&e.key==='ArrowRight')mark('yes')});
 return{quiet,use:f=>{state=f},n:ALL.cards.length,of:t=>DK.filter(d=>d.t===t),nDone,
- close(){view='';clearInterval(tm);document.documentElement.removeAttribute('data-quietbar')},
+ close(){view='';clearInterval(tm)},
  open(e,v,tools){if(!el)e.addEventListener('click',click);el=e;A=tools;const d=v==='all'?ALL:DK.find(x=>x.id===v);view=d?'deck':v==='done'?'pile':'list';if(d){back=d;start(d)}else if(v==='done')pile();else{back='';home()}}}})();

@@ -2,8 +2,8 @@
 <html lang="en-GB"><head><meta charset="utf-8">
 <link rel="icon" href="favicon.svg">
 <title>Fox’s Year 5, Term 3</title>
-<script>fetch('version.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!=='70598cdb04'&&sessionStorage.getItem(location.pathname+'v')!==v){sessionStorage.setItem(location.pathname+'v',v);location.reload()}}).catch(()=>{})</script>
-<meta name="claude:search" content="A learning app for Year 5 with nine dance-pop songs, seventeen games, flash cards and quick quizzes. Explore history, science, maths, English, French, computing, citizenship, art and music like albums on a music app. Songs play while you browse, with lyrics and moving sound bars. Bold cover art, large text and read-aloud buttons. Also: revision app, educational music player.">
+<script>fetch('version.txt',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!=='ee2b798b40'&&sessionStorage.getItem(location.pathname+'v')!==v){sessionStorage.setItem(location.pathname+'v',v);location.reload()}}).catch(()=>{})</script>
+<meta name="claude:search" content="A learning app for Year 5 with nine dance-pop songs, seventeen games, flash cards and quick quizzes. Explore history, science, maths, English, French, computing, citizenship, art and music like albums on a music app. Every song has a music video, its lyrics and moving sound bars. Bold cover art, large text and read-aloud buttons. Also: revision app, educational music player.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&family=Unbounded:wght@800&display=swap" rel="stylesheet">
@@ -11,8 +11,8 @@
 :root{color-scheme:light;--blue:#2430d8;--deep:#161c9c;--ink:#17163b;--paper:#fffaf0;--sun:#ffe14a;--pink:#ff4f8b;--hot:#d4205f}
 :root[data-paper=blue]{--paper:#d3e8f8}:root[data-paper=pink]{--paper:#fbdcd8}:root[data-paper=straw]{--paper:#fdeebf}
 *{box-sizing:border-box;min-width:0}
-html{font-size:17px;overflow-x:clip;scroll-padding:80px 0 120px}html[data-big]{font-size:21px}
-body{margin:0;background:var(--blue);color:#fff;font:1rem/1.6 Lexend,Verdana,Arial,sans-serif;letter-spacing:.02em;word-spacing:.07em;padding-bottom:120px}
+html{font-size:17px;overflow-x:clip;scroll-padding:80px 0 20px}html[data-big]{font-size:21px}
+body{margin:0;background:var(--blue);color:#fff;font:1rem/1.6 Lexend,Verdana,Arial,sans-serif;letter-spacing:.02em;word-spacing:.07em;padding-bottom:40px}
 h1,h2,h3,p,ol{margin:0}h1,h2{font-family:Unbounded,Lexend,Verdana,sans-serif;font-weight:800;line-height:1.08;letter-spacing:-.01em;word-spacing:0}
 h1{font-size:clamp(2rem,6.4vw,3.3rem)}h2{font-size:clamp(1.25rem,3.4vw,1.75rem)}h3{font-size:1.1rem;line-height:1.3;font-weight:800}
 button,a.btn{font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;min-height:48px;border:0;background:none;text-align:left;border-radius:14px}
@@ -54,11 +54,8 @@ video[data-mv]{aspect-ratio:16/9;background:#17163b}.mvs{display:grid;gap:18px;g
 iframe{display:block;width:100%;border:0;min-height:480px;background:var(--paper)}
 /* song page */
 .song{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px;align-items:start}.song .side{position:sticky;top:76px}.song .side .cv{border-radius:18px}.vis{position:relative;height:90px;margin-top:12px}.vis .eq{height:90px;padding:0;gap:4px}.vis .eq i{background:var(--sun)}
+.hw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:14px}.hw button{background:var(--cream,#fffaf0);color:var(--ink);border:3px solid var(--ink);border-radius:18px;padding:14px 18px;text-align:left;display:grid;gap:6px;align-content:start;font:inherit}.pt{display:flex;flex-wrap:wrap;gap:.42em;font-size:1.65rem;font-weight:700;line-height:1.3}.pt i{font-style:normal;border-radius:.3em;padding:0 .12em;margin:0 -.12em;transition:transform .15s}.pt .lit{background:var(--sun);transform:scale(1.14)}.hw .on{outline:4px solid var(--sun);outline-offset:2px}
 .ly{padding:20px 22px;border-radius:20px}.ly h3{font-size:.95rem;margin:1.2rem 0 .3rem;color:var(--hot)}.ly h3:first-child{margin-top:0}.ly p{font-size:1.12rem;line-height:1.75}
-/* player */
-#pl{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--ink);color:#fff;padding-bottom:env(safe-area-inset-bottom,0)}#pl .wrap{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding-block:8px}#pl .cv{border-radius:8px}#pl a{text-decoration:none;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pl a small{display:block;font-weight:400;font-size:.82rem}
-#pl .k{display:flex;gap:6px;align-items:center}#pl .k button:not(.pp){width:44px;display:grid;place-items:center;padding:0}#pl .k button svg{width:20px;height:20px;fill:currentColor}
-#seek{grid-column:1/-1;width:100%;height:24px;margin:0;accent-color:var(--sun)}
 /* games made for this app */
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}.g2 svg{display:block;width:100%;border:3px solid var(--ink);border-radius:18px;background:#fff}.box{border:3px solid var(--ink);border-radius:18px;background:#fff;padding:16px 18px}.box p{margin:.4rem 0 .8rem}.box .say,.box .b{margin:0 8px 8px 0}.big{font:800 2rem Unbounded,Lexend,sans-serif}#ang{width:100%;height:48px;accent-color:var(--hot);margin:0}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.steps button{border:3px solid var(--ink);text-align:center;font-weight:800;padding:.4rem .1rem;opacity:1}.steps button.now{background:var(--sun)}.mem{display:flex;flex-wrap:wrap;gap:6px;margin:.5rem 0}.mem span{border:3px solid var(--ink);border-radius:10px;padding:.2rem .6rem;font-weight:800}.mem .at{background:var(--sun)}.mem .ok{background:#cfeeda}
@@ -69,7 +66,6 @@ details{border-radius:16px;background:var(--deep);padding:10px 18px}summary{min-
 </style></head><body>
 <div class="bar"><div class="wrap"><nav aria-label="Main"><a href="#home">Home</a><a href="#songs">Songs</a><a href="#games">Games</a><a href="#cards">Cards</a><a href="#progress" class="wide">Progress</a><a href="#terms" class="wide">Terms</a></nav><button id="big" aria-pressed="false" aria-label="Bigger text">A+</button><button id="paper" aria-label="Change reading colour"><i></i></button></div></div>
 <main id="m"></main>
-<div id="pl"><div class="wrap"><span id="pc"></span><a id="pt" href="#songs"></a><div class="k"><button id="prev" aria-label="Last song"><svg viewBox="0 0 24 24"><path d="M4 3h4v18H4zM21 3v18L9 12z"/></svg></button><button id="pp" class="pp" aria-label="Play"></button><button id="next" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M16 3h4v18h-4zM3 3v18l12-9z"/></svg></button></div><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Move through the song"></div></div>
 <audio id="au" preload="none"></audio>
-<script src="songs.js?v=70598cdb04"></script><script src="terms.js?v=70598cdb04"></script><script src="topics.js?v=70598cdb04"></script><script src="carddata.js?v=70598cdb04"></script><script src="cardpics.js?v=70598cdb04"></script><script src="cards.js?v=70598cdb04"></script><script src="app.js?v=70598cdb04"></script>
+<script src="songs.js?v=ee2b798b40"></script><script src="terms.js?v=ee2b798b40"></script><script src="topics.js?v=ee2b798b40"></script><script src="carddata.js?v=ee2b798b40"></script><script src="cardpics.js?v=ee2b798b40"></script><script src="cards.js?v=ee2b798b40"></script><script src="app.js?v=ee2b798b40"></script>
 </body></html>
