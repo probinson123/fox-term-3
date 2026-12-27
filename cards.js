@@ -1,5 +1,5 @@
 /* Flash cards: turn them over, two right in a row and a card is done. Text is in carddata.js, pictures in cardpics.js.
-   app.js calls CARDS.open(page element, view, tools) and CARDS.quiet() when another sound starts. */
+   app.js calls CARDS.use(a function that gives the saved progress) once at the start, then CARDS.open(page element, view, tools) and CARDS.quiet() when another sound starts. */
 window.CARDS=(()=>{
 const NEED=2,DK=window.DECKS,PICS=window.PICS,WORDS=window.WORDS,ALL={id:'all',name:'All the cards',cards:DK.flatMap(d=>d.cards)};
 document.head.insertAdjacentHTML('beforeend',`<style>
@@ -34,8 +34,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const $=i=>document.getElementById(i);
-let A,el,S,deck=null,queue=[],flip=false,last=null,shown=0,back='';
-const C=()=>S.cards||(S.cards={}),isDone=c=>(C()[c.id]||0)>=NEED,nDone=d=>d.cards.filter(isDone).length;
+let A,el,state,deck=null,queue=[],flip=false,last=null,shown=0,back='';
+const C=()=>{const s=state();return s.cards||(s.cards={})},isDone=c=>(C()[c.id]||0)>=NEED,nDone=d=>d.cards.filter(isDone).length;
 const lines=t=>t.split('\n').map(l=>/^\(/.test(l)?`<small>${A.esc(l.slice(1,-1))}</small>`:`<div>${A.esc(l)}</div>`).join('');
 
 /* sound: reading aloud, words in parts, drums */
@@ -89,10 +89,10 @@ function pile(){document.documentElement.removeAttribute('data-quietbar');const 
 const act={fcshow:turn,fcyes:()=>mark('yes'),fcno:()=>mark('no'),fcnow:()=>mark('now'),fcr:read,fcw:word,fcb:drums,fcplay:()=>go(!on),fcstep:()=>{at=(at+1)%pic.length;frame()},
  fcundo(){if(!last)return;queue=last.q;const s=C();last.was===undefined?delete s[last.id]:s[last.id]=last.was;last=null;flip=false;A.save();draw('Undone. Here is that card again.')},
  fcagain(){const s=C();deck.cards.forEach(c=>delete s[c.id]);A.save();start(deck)},
- fcwipe(){const b=$('fcwipe');if(b.dataset.sure){S.cards={};A.save();home()}else{b.dataset.sure=1;b.textContent='Tap again to put them all back'}}};
+ fcwipe(){const b=$('fcwipe');if(b.dataset.sure){state().cards={};A.save();home()}else{b.dataset.sure=1;b.textContent='Tap again to put them all back'}}};
 let view='';
 function click(e){if(!view)return;const b=e.target.closest('button');if(b?.dataset.put){delete C()[b.dataset.put];A.save();return pile()}if(b)return act[b.id]?.();if(e.target.closest('#fc'))turn()}
 addEventListener('keydown',e=>{if(view!=='deck'||e.repeat||!e.target.closest)return;const btn=e.target.closest('button,a,input');if(e.key===' '&&!btn){e.preventDefault();turn()}else if(e.target.type!=='range'&&e.key==='ArrowLeft')mark('no');else if(e.target.type!=='range'&&e.key==='ArrowRight')mark('yes')});
-return{quiet,n:ALL.cards.length,of:t=>DK.filter(d=>d.t===t),nDone,
+return{quiet,use:f=>{state=f},n:ALL.cards.length,of:t=>DK.filter(d=>d.t===t),nDone,
  close(){view='';clearInterval(tm);document.documentElement.removeAttribute('data-quietbar')},
- open(e,v,tools){if(!el)e.addEventListener('click',click);el=e;A=tools;S=A.state();const d=v==='all'?ALL:DK.find(x=>x.id===v);view=d?'deck':v==='done'?'pile':'list';if(d){back=d;start(d)}else if(v==='done')pile();else{back='';home()}}}})();
+ open(e,v,tools){if(!el)e.addEventListener('click',click);el=e;A=tools;const d=v==='all'?ALL:DK.find(x=>x.id===v);view=d?'deck':v==='done'?'pile':'list';if(d){back=d;start(d)}else if(v==='done')pile();else{back='';home()}}}})();

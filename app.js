@@ -2,6 +2,7 @@
 const $=i=>document.getElementById(i),M=$('m'),D=document.documentElement,T=window.TOPICS,G=window.GAMES,SG=window.SONGS,K='mixtape-1';
 let S={big:0,paper:'',done:{},quiz:{},heard:{},play:{},cards:{},song:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+CARDS.use(()=>S);
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
 const topicOf=n=>T.find(t=>t.songs.includes(n+1)),gameTopic=g=>T.find(t=>t.games.includes(g));
@@ -138,7 +139,7 @@ addEventListener('message',e=>{const d=e.data,f=$('fr');if(!f||e.source!==f.cont
 let view='';
 function route(){let h=location.hash.slice(1)||'home',t=T.find(x=>x.id===h),m;hush();CARDS.close();M.querySelectorAll('video').forEach(v=>v.pause());view=h;
  if(t){M.innerHTML=P.topic(t);startQuiz(t)}
- else if((m=h.match(/^cards(?:-(\w+))?$/)))CARDS.open(M,m[1]||'',{speak,hush,save,esc,playing,state:()=>S,cover:id=>id?tCover(T.find(x=>x.id===id)):cover(2)});
+ else if((m=h.match(/^cards(?:-(\w+))?$/)))CARDS.open(M,m[1]||'',{speak,hush,save,esc,playing,cover:id=>id?tCover(T.find(x=>x.id===id)):cover(2)});
  else if((m=h.match(/^song-([1-9])$/)))M.innerHTML=P.song(+m[1]);
  else if((m=h.match(/^play-(\w+)-(\w+)$/))&&G[m[1]+':'+m[2]]){const g=m[1]+':'+m[2];M.innerHTML=P.game(g);m[1]==='app'?own[m[2]]($('own')):openFrame(g)}
  else{view=['home','terms','songs','games','progress'].includes(h)?h:'home';M.innerHTML=P[view]()}
