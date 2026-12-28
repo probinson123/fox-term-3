@@ -115,15 +115,22 @@ page = swap(page, '<title>', '<link rel="icon" href="favicon.svg">\n<title>')
 page = swap(page, '<main id="m"></main>', '<main id="m"><p id="boot" style="padding:24px;text-align:center">Loading…</p></main>\n<noscript><p style="padding:24px;text-align:center">This site needs JavaScript, which is turned off in this browser.</p></noscript>\n' + GUARD + '<script>\n' + read('compat.js') + '</script>')
 
 def inline(m):
-    return '<script>/* ' + m.group(1) + ' */\n' + old(older(with_download(m.group(1), read(m.group(1))))) + '</script>'
+    return '<script>/* ' + m.group(1) + ' */\n' + old(older(with_downloads(m.group(1), read(m.group(1))))) + '</script>'
 
-# The website alone has a download of every song; the claude.ai app has no room for it.
+# The website alone has downloads: every song in one zip, and each music video on its song's page.
 ZIP = 'downloads/fox-term-3-songs.zip'
-def with_download(name, code):
+
+def megabytes(path):
+    return max(1, round(os.path.getsize(path) / 1e6))
+
+def with_downloads(name, code):
     if name != 'app.js':
         return code
-    return swap(code, 'and see the words.</p><ol class="list">', 'and see the words.</p><p style="margin-bottom:18px"><a class="b" href="' + ZIP
-                + '" download>Download all ${SG.length} songs</a> <small>' + str(round(os.path.getsize(ZIP) / 1e6)) + ' MB</small></p><ol class="list">')
+    code = swap(code, 'and see the words.</p><ol class="list">', 'and see the words.</p><p style="margin-bottom:18px"><a class="b" href="' + ZIP
+                + '" download>Download all ${SG.length} songs</a> <small>' + str(megabytes(ZIP)) + ' MB</small></p><ol class="list">')
+    sizes = [megabytes(v) for v in re.findall(r'"mv": "([^"]+)"', read('songs.js'))]
+    return swap(code, '<h2>Music video</h2>${mvBox(n)}</div>', '<h2>Music video</h2>${mvBox(n)}<p style="margin-top:14px"><a class="b" href="${s.mv}" download="${'
+                + r"esc(s.title.replace(/[?:\/]/g,'').replace(/’/g,'\''))" + '}.mp4">Download this video</a> <small>${' + str(sizes) + '[n-1]} MB</small></p></div>')
 
 page, n = re.subn(r'<script src="([a-z]+\.js)"></script>', inline, page)
 assert n >= 7 and '<script src' not in page and 'fonts.googleapis' not in page

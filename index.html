@@ -91,7 +91,7 @@ window.addEventListener('load',function(){setTimeout(check,300)});setTimeout(che
 window.addEventListener('load',function(){if(!window.fetch||navigator.onLine===false||location.protocol==='file:')return;
  fetch('version.txt',{cache:'no-store'}).then(function(r){return r.text().then(function(t){t=t.trim();
   if(!r.ok||!/^[0-9a-f]{10}$/.test(t))throw 0;
-  if(t!=='6dc17ecd94'){var k=location.pathname+'v';try{if(sessionStorage.getItem(k)!==t){sessionStorage.setItem(k,t);if(sessionStorage.getItem(k)===t)location.reload()}}catch(e){}}})})
+  if(t!=='fef751305a'){var k=location.pathname+'v';try{if(sessionStorage.getItem(k)!==t){sessionStorage.setItem(k,t);if(sessionStorage.getItem(k)===t)location.reload()}}catch(e){}}})})
  ['catch'](function(){var m=document.getElementById('m');m.parentNode.insertBefore(box('<b>Some parts of this site are blocked or could not load.</b><br>Songs, videos and games may not work. If this computer uses Screen Time or another filter, a grown-up can allow this address: <b>'+esc(location.hostname)+'</b>'),m)})});
 })();
 </script><script>
@@ -1953,7 +1953,7 @@ var _a;
     },
     song: (n) => {
       const s = SG[n - 1], t = topicOf(n - 1);
-      return "".concat(s.mv ? '<div class="wrap sec" style="padding-bottom:0"><h2>Music video</h2>'.concat(mvBox(n), "</div>") : "").concat(hardW(s), '<div class="wrap sec song"><div class="side">').concat(cover(n), '<div class="vis">').concat(eq(18), '</div><h1 style="font-size:1.7rem;margin:14px 0">').concat(esc(s.title), '</h1><div class="row"><button class="b" data-song="').concat(n - 1, '" data-label="Play"><span></span></button><a class="b line" href="#').concat(t.id, '">').concat(t.name, '</a></div></div><div class="paper ly">').concat(s.lyrics.map(([h, l]) => "<h3>".concat(esc(h), "</h3>").concat(l.length ? "<p>".concat(l.map(esc).join("<br>"), "</p>") : "")).join(""), "</div></div>");
+      return "".concat(s.mv ? '<div class="wrap sec" style="padding-bottom:0"><h2>Music video</h2>'.concat(mvBox(n), '<p style="margin-top:14px"><a class="b" href="').concat(s.mv, '" download="').concat(esc(s.title.replace(/[?:\/]/g, "").replace(/’/g, "'")), '.mp4">Download this video</a> <small>').concat([11, 13, 11, 10, 12, 10, 10, 12, 9, 9, 11, 9, 8, 7, 7, 8, 8, 7, 7][n - 1], " MB</small></p></div>") : "").concat(hardW(s), '<div class="wrap sec song"><div class="side">').concat(cover(n), '<div class="vis">').concat(eq(18), '</div><h1 style="font-size:1.7rem;margin:14px 0">').concat(esc(s.title), '</h1><div class="row"><button class="b" data-song="').concat(n - 1, '" data-label="Play"><span></span></button><a class="b line" href="#').concat(t.id, '">').concat(t.name, '</a></div></div><div class="paper ly">').concat(s.lyrics.map(([h, l]) => "<h3>".concat(esc(h), "</h3>").concat(l.length ? "<p>".concat(l.map(esc).join("<br>"), "</p>") : "")).join(""), "</div></div>");
     },
     units: (t) => '<div class="top" style="background:'.concat(t.c, '"><div class="wrap"><div><h1>').concat(t.name, "</h1><p>").concat(t.big, "</p></div>").concat(tCover(t), '</div></div>\n<div class="paper">').concat([...new Set(t.units.map((u) => u.unit))].map((k) => '<div class="wrap sec"><h2>Unit '.concat(k, '</h2><div class="tiles">').concat(t.units.filter((u) => u.unit === k).map((u) => '<a class="tile" href="#'.concat(u.id, '">').concat(tCover(u), "<div><h3>").concat(u.big, "</h3>").concat(pips(u), "</div></a>")).join(""), "</div></div>")).join(""), "</div>"),
     topic: (t) => {
