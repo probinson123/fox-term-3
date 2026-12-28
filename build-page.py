@@ -111,7 +111,7 @@ page = older(read('index.html'))
 page = GOOGLE.sub('', page)
 faces = FACE % ('Lexend', '100 900', font('fonts/lexend.woff2')) + FACE % ('Unbounded', '800', font('fonts/unbounded-800.woff2'))
 page = swap(page, '</style></head>', '</style><style>' + faces + '</style></head>')
-page = swap(page, '<title>', '<link rel="icon" href="favicon.svg">\n<title>')
+page = swap(page, '<title>', '<link rel="icon" href="favicon.svg">\n<link rel="apple-touch-icon" href="apple-touch-icon.png">\n<meta name="apple-mobile-web-app-title" content="Fox’s Term 3">\n<title>')
 page = swap(page, '<main id="m"></main>', '<main id="m"><p id="boot" style="padding:24px;text-align:center">Loading…</p></main>\n<noscript><p style="padding:24px;text-align:center">This site needs JavaScript, which is turned off in this browser.</p></noscript>\n' + GUARD + '<script>\n' + read('compat.js') + '</script>')
 
 def inline(m):

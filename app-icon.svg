@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs><linearGradient id="pink" x1="0" y1="0" x2="1" y2=".3"><stop offset="0" stop-color="#ffb3d1"/><stop offset="1" stop-color="#ea6aa8"/></linearGradient><clipPath id="middle"><path d="M480.1 117.9A52 52 0 0 1 543.9 117.9A498.6 498.6 0 0 1 543.9 906.1A52 52 0 0 1 480.1 906.1A498.6 498.6 0 0 1 480.1 117.9Z"/></clipPath></defs>
+<rect width="1024" height="1024" fill="url(#pink)"/>
+<path d="M216.5 182.4A44 44 0 0 1 283.5 182.4A507.6 507.6 0 0 1 283.5 841.6A44 44 0 0 1 216.5 841.6A507.6 507.6 0 0 1 216.5 182.4Z" fill="#ffd60a"/><path d="M740.5 182.4A44 44 0 0 1 807.5 182.4A507.6 507.6 0 0 1 807.5 841.6A44 44 0 0 1 740.5 841.6A507.6 507.6 0 0 1 740.5 182.4Z" fill="#62c12c"/><path d="M480.1 117.9A52 52 0 0 1 543.9 117.9A498.6 498.6 0 0 1 543.9 906.1A52 52 0 0 1 480.1 906.1A498.6 498.6 0 0 1 480.1 117.9Z" fill="#d3172e"/>
+<g clip-path="url(#middle)"><path d="M216.5 182.4A44 44 0 0 1 283.5 182.4A507.6 507.6 0 0 1 283.5 841.6A44 44 0 0 1 216.5 841.6A507.6 507.6 0 0 1 216.5 182.4Z" fill="#f77f12"/><path d="M740.5 182.4A44 44 0 0 1 807.5 182.4A507.6 507.6 0 0 1 807.5 841.6A44 44 0 0 1 740.5 841.6A507.6 507.6 0 0 1 740.5 182.4Z" fill="#87451f"/></g>
+<path d="M448 652V372H588M448 506H562" fill="none" stroke="#fff" stroke-width="60" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
