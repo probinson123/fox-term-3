@@ -4,7 +4,7 @@ Some school and parental filters (macOS Screen Time, for example) allow only the
 that was approved and hold back everything it loads. So the main page carries its own
 code and fonts, and says what is wrong if something still can't load.
 """
-import base64, glob, hashlib, re, subprocess
+import base64, glob, hashlib, os, re, subprocess
 
 def read(path):
     with open(path, encoding='utf8') as f:
@@ -115,7 +115,15 @@ page = swap(page, '<title>', '<link rel="icon" href="favicon.svg">\n<title>')
 page = swap(page, '<main id="m"></main>', '<main id="m"><p id="boot" style="padding:24px;text-align:center">Loading…</p></main>\n<noscript><p style="padding:24px;text-align:center">This site needs JavaScript, which is turned off in this browser.</p></noscript>\n' + GUARD + '<script>\n' + read('compat.js') + '</script>')
 
 def inline(m):
-    return '<script>/* ' + m.group(1) + ' */\n' + old(older(read(m.group(1)))) + '</script>'
+    return '<script>/* ' + m.group(1) + ' */\n' + old(older(with_download(m.group(1), read(m.group(1))))) + '</script>'
+
+# The website alone has a download of every song; the claude.ai app has no room for it.
+ZIP = 'downloads/fox-term-3-songs.zip'
+def with_download(name, code):
+    if name != 'app.js':
+        return code
+    return swap(code, 'and see the words.</p><ol class="list">', 'and see the words.</p><p style="margin-bottom:18px"><a class="b" href="' + ZIP
+                + '" download>Download all ${SG.length} songs</a> <small>' + str(round(os.path.getsize(ZIP) / 1e6)) + ' MB</small></p><ol class="list">')
 
 page, n = re.subn(r'<script src="([a-z]+\.js)"></script>', inline, page)
 assert n >= 7 and '<script src' not in page and 'fonts.googleapis' not in page

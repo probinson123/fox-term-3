@@ -91,7 +91,7 @@ window.addEventListener('load',function(){setTimeout(check,300)});setTimeout(che
 window.addEventListener('load',function(){if(!window.fetch||navigator.onLine===false||location.protocol==='file:')return;
  fetch('version.txt',{cache:'no-store'}).then(function(r){return r.text().then(function(t){t=t.trim();
   if(!r.ok||!/^[0-9a-f]{10}$/.test(t))throw 0;
-  if(t!=='b2606ba049'){var k=location.pathname+'v';try{if(sessionStorage.getItem(k)!==t){sessionStorage.setItem(k,t);if(sessionStorage.getItem(k)===t)location.reload()}}catch(e){}}})})
+  if(t!=='6dc17ecd94'){var k=location.pathname+'v';try{if(sessionStorage.getItem(k)!==t){sessionStorage.setItem(k,t);if(sessionStorage.getItem(k)===t)location.reload()}}catch(e){}}})})
  ['catch'](function(){var m=document.getElementById('m');m.parentNode.insertBefore(box('<b>Some parts of this site are blocked or could not load.</b><br>Songs, videos and games may not work. If this computer uses Screen Time or another filter, a grown-up can allow this address: <b>'+esc(location.hostname)+'</b>'),m)})});
 })();
 </script><script>
@@ -1942,7 +1942,7 @@ var _a;
       const n = "<b>Term ".concat(t.term, "</b>"), u = window.claude ? t.claude : t.web;
       return y.year === HERE.year && t.term === HERE.term ? '<a class="on" href="#home" aria-label="Year '.concat(y.year, ", Term ").concat(t.term, '. You are here">').concat(n, "<span>You are here</span></a>") : u ? '<a href="'.concat(esc(u), '" aria-label="Year ').concat(y.year, ", Term ").concat(t.term, '">').concat(n, "<span>Open</span></a>") : "<div>".concat(n, "<span>Coming later</span></div>");
     }).join(""), "</div>")).join(""), "</div>"),
-    songs: () => '<div class="wrap sec"><h2>All '.concat(SG.length, ' songs</h2><p style="margin-bottom:14px">Tap a song to watch its music video and see the words.</p><ol class="list">').concat(SG.map((_, i) => songRow(i + 1)).join(""), "</ol></div>"),
+    songs: () => '<div class="wrap sec"><h2>All '.concat(SG.length, ' songs</h2><p style="margin-bottom:14px">Tap a song to watch its music video and see the words.</p><p style="margin-bottom:18px"><a class="b" href="downloads/fox-term-3-songs.zip" download>Download all ').concat(SG.length, ' songs</a> <small>61 MB</small></p><ol class="list">').concat(SG.map((_, i) => songRow(i + 1)).join(""), "</ol></div>"),
     games: () => '<div class="wrap sec"><h2>All the games</h2><div class="games">'.concat(T.flatMap((t) => t.games).map(gameCard).join(""), "</div></div>"),
     progress: () => {
       const a = T.flatMap(parts), n = a.filter(Boolean).length;
